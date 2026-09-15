@@ -1,0 +1,55 @@
+{
+  "version": "1.2.0-beta",
+  "released": "2026-09-13",
+  "artifacts": [
+    {
+      "id": "android",
+      "name": "Android",
+      "filename": "FlightIntelligence-Android-1.2.apk",
+      "size": 4659428,
+      "sha256": "f6fed7158b8ed3fed0eb3736a4016094832f9c82d113323067cec95e1b4633c6",
+      "chunks": [
+        "/downloads/android/FlightIntelligence-Android-1.2.apk"
+      ],
+      "direct": "/downloads/android/FlightIntelligence-Android-1.2.apk"
+    },
+    {
+      "id": "ios-project",
+      "name": "iOS Xcode Project",
+      "filename": "FlightIntelligence-iOS-Xcode-v1.2.zip",
+      "size": 2000295,
+      "sha256": "36bc2faeb29913681c991ff7d5541599b18ef36865741eba602376b69847eeaf",
+      "chunks": [
+        "/downloads/ios-project/FlightIntelligence-iOS-Xcode-v1.2.zip"
+      ],
+      "direct": "/downloads/ios-project/FlightIntelligence-iOS-Xcode-v1.2.zip"
+    },
+    {
+      "id": "windows",
+      "name": "Windows x64",
+      "filename": "FlightIntelligence-Windows-x64-v1.2.zip",
+      "size": 161684513,
+      "sha256": "ea2679b6b79351a302a501ff602ee8d576b395b75d0119616420ea66d530f7f5",
+      "chunks": [],
+      "handoff": "https://flight-intelligence-windows.diogocpalma.chatgpt.site/?download=1"
+    },
+    {
+      "id": "mac-arm",
+      "name": "macOS Apple Silicon",
+      "filename": "FlightIntelligence-macOS-Apple-Silicon-v1.2.zip",
+      "size": 133516528,
+      "sha256": "7270e225c77705cc47efc17787e29e2ec55d15b253be40b3d6b0614c368c74cb",
+      "chunks": [],
+      "handoff": "https://flight-intelligence-macos-apple.diogocpalma.chatgpt.site/?download=1"
+    },
+    {
+      "id": "mac-intel",
+      "name": "macOS Intel",
+      "filename": "FlightIntelligence-macOS-Intel-v1.2.zip",
+      "size": 136450069,
+      "sha256": "fd2ab20921c980485dfef06a526dc4a189f869f600119691f70d5cd86b2f22da",
+      "chunks": [],
+      "handoff": "https://flight-intelligence-macos-intel.diogocpalma.chatgpt.site/?download=1"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Diogo Palma Flight Intelligence",
+  "short_name": "Flight Intel",
+  "description": "Pilot logbook intelligence — flight time, sectors, network, fleet, crew and operational analysis.",
+  "lang": "en",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#050b14",
+  "theme_color": "#07101d",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Overview", "short_name": "Overview", "url": "./#overview", "icons": [{"src": "./icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Roster", "short_name": "Roster", "url": "./#roster", "icons": [{"src": "./icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Explore flights", "short_name": "Flights", "url": "./#flights", "icons": [{"src": "./icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Operation map", "short_name": "Network", "url": "./#network", "icons": [{"src": "./icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

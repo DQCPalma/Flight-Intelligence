@@ -1,0 +1,87 @@
+(function () {
+  "use strict";
+
+  const KEY = "flight-intelligence.roster.v1";
+  const listeners = new Set();
+  const text = (value, max = 160) => String(value ?? "").replace(/[<>]/g, "").trim().slice(0, max);
+  const minutes = value => Math.max(0, Math.round(Number(value) || 0));
+  const clock = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || "")) ? String(value) : "";
+  const date = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) ? String(value) : "";
+  const keyOf = item => [item.date, item.flight, item.dep, item.arr, item.off, item.on].join("|");
+
+  function normalize(raw, fallbackId) {
+    const role = ["PF", "PM", "SIM"].includes(raw.role) ? raw.role : "PM";
+    const allowedTypes = ["flight", "simulator", "rest", "standby", "training", "leave", "duty"];
+    const requestedType = text(raw.type, 32).toLowerCase();
+    const type = allowedTypes.includes(requestedType) ? requestedType : (role === "SIM" ? "simulator" : "flight");
+    return {
+      id: text(raw.id || fallbackId, 64),
+      date: date(raw.date),
+      flight: text(raw.flight, 24).toUpperCase(),
+      dep: text(raw.dep, 4).toUpperCase(),
+      arr: text(raw.arr, 4).toUpperCase(),
+      off: clock(raw.off),
+      on: clock(raw.on),
+      model: text(raw.model, 24).toUpperCase(),
+      airline: text(raw.airline || (role === "SIM" ? "Training" : "Eurowings"), 80),
+      role,
+      type,
+      blockMin: minutes(raw.blockMin),
+      simMin: minutes(raw.simMin),
+      durationMin: minutes(raw.durationMin),
+      notes: text(raw.notes, 2000),
+      source: text(raw.verified || raw.source || "Roster import", 160),
+      importedAt: text(raw.importedAt || new Date().toISOString(), 40)
+    };
+  }
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved?.version === 1 && Array.isArray(saved.items)) {
+        return saved.items.map((item, index) => normalize(item, `roster-${index + 1}`)).filter(item => item.date);
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  let items = load();
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, items }));
+    listeners.forEach(listener => listener(getAll()));
+  }
+  function getAll() { return items.map(item => ({ ...item })); }
+  function importMany(rawItems) {
+    const keys = new Set(items.map(keyOf));
+    let created = 0, skipped = 0;
+    const stamp = Date.now();
+    for (const raw of rawItems) {
+      const item = normalize({ ...raw, id: `roster-${stamp}-${created + skipped + 1}` }, `roster-${stamp}-${created + skipped + 1}`);
+      if (!item.date || keys.has(keyOf(item))) { skipped++; continue; }
+      keys.add(keyOf(item)); items.push(item); created++;
+    }
+    items.sort((a, b) => a.date.localeCompare(b.date) || a.off.localeCompare(b.off));
+    if (created) persist();
+    return { created, skipped, total: rawItems.length };
+  }
+  function remove(id) {
+    const next = items.filter(item => item.id !== String(id));
+    if (next.length === items.length) return false;
+    items = next; persist(); return true;
+  }
+
+  function migrateLegacyImports() {
+    const legacy = (window.FI_STORE?.getState()?.records || []).filter(record => /^Roster import\b/i.test(record.verified || ""));
+    if (!legacy.length) return;
+    importMany(legacy);
+    legacy.forEach(record => window.FI_STORE.remove(record.id));
+  }
+
+  window.FI_ROSTER_STORE = {
+    getAll,
+    importMany,
+    remove,
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }
+  };
+  migrateLegacyImports();
+})();

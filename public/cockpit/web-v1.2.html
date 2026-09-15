@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07101d">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Flight Intel">
+  <meta name="application-name" content="Flight Intelligence">
+  <meta name="msapplication-TileColor" content="#07101d">
+  <meta name="description" content="Dashboard interativo do logbook de Diogo Palma.">
+  <title>Diogo Palma · Flight Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307111f'/%3E%3Cpath d='M9 35 55 17 38 38 36 54 27 42 15 45Z' fill='none' stroke='%235de6ff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="app-splash" id="appSplash" aria-hidden="true"><div class="splash-mark">DP</div><strong>FLIGHT INTELLIGENCE</strong><span>Preparing flight data</span></div>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><span>DP</span></div><div><strong>FLIGHT</strong><small>INTELLIGENCE</small></div></div>
+      <nav class="nav-list">
+        <a class="nav-item active" href="#overview"><span class="nav-icon">◈</span><span>Visão geral</span></a>
+        <a class="nav-item" href="#activity"><span class="nav-icon">⌁</span><span>Atividade</span></a>
+        <a class="nav-item" href="#network"><span class="nav-icon">◎</span><span>Rede</span></a>
+        <a class="nav-item" href="#fleet"><span class="nav-icon">△</span><span>Frota</span></a>
+        <a class="nav-item" href="#crew"><span class="nav-icon">◇</span><span>Comandantes</span></a>
+        <a class="nav-item" href="#flights"><span class="nav-icon">≡</span><span>Voos</span></a>
+      </nav>
+      <div class="sidebar-foot"><div class="sync-orb"><span></span></div><div><strong id="sidebarRecords">96 registos</strong><small id="sidebarPeriod">Fev — Set 2026</small><small class="connection-label" id="connectionLabel">Online · sincronizado</small></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar" id="overview">
+        <div><div class="eyebrow"><span class="live-dot"></span> LOGBOOK COMMAND CENTER</div><h1>Olá, Diogo.</h1><p id="periodLabel">Performance operacional</p></div>
+        <div class="top-actions"><button class="button install-button" id="installButton"><span>＋</span> Install app</button><button class="icon-button" id="shareButton" aria-label="Share app" title="Share app">↗</button><button class="icon-button" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">☼</button><button class="button ghost" id="rosterButton"><span>↻</span> Roster</button><button class="button ghost" id="exportButton"><span>↓</span> Export</button><select class="language-select" id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="pt">PT</option><option value="es">ES</option></select><div class="profile"><div class="profile-avatar">DP</div><div><strong>Diogo Palma</strong><small>First Officer · A320</small></div></div></div>
+      </header>
+
+      <section class="filter-deck" aria-label="Filtros do dashboard">
+        <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Pesquisar voo, rota, matrícula ou comandante…" autocomplete="off"><kbd>/</kbd></div>
+        <div class="filters-grid">
+          <label><span>De</span><input type="date" id="dateFrom"></label><label><span>Até</span><input type="date" id="dateTo"></label>
+          <label><span>Comandante</span><select id="captainFilter"><option value="">Todos</option></select></label>
+          <label><span>Aeronave</span><select id="registrationFilter"><option value="">Todas</option></select></label>
+          <label><span>Aeroporto</span><select id="airportFilter"><option value="">Todos</option></select></label>
+          <button class="button reset" id="resetButton">Limpar</button>
+        </div>
+        <div class="focus-row"><span class="focus-label">FOCO</span><button class="focus-pill active" data-role="">Tudo</button><button class="focus-pill" data-role="PF">PF</button><button class="focus-pill" data-role="PM">PM</button><button class="focus-pill" data-role="NIGHT">Night</button><button class="focus-pill" data-role="SIM">Simulator</button><div class="active-filter-text" id="activeFilterText">Sem filtros ativos</div></div>
+      </section>
+
+      <section class="kpi-grid" id="kpiGrid" aria-label="Indicadores principais"></section>
+
+      <section class="dashboard-grid primary-grid" id="activity">
+        <article class="panel span-8"><div class="panel-head"><div><span class="section-kicker">RITMO OPERACIONAL</span><h2>Horas e setores por mês</h2></div><div class="legend"><span><i class="cyan"></i>Block hours</span><span><i class="violet"></i>Setores</span></div></div><div class="chart-stage" id="monthlyChart"></div></article>
+        <article class="panel span-4 role-panel"><div class="panel-head"><div><span class="section-kicker">FLIGHT DECK</span><h2>PF / PM</h2></div></div><div class="role-viz" id="roleViz"></div><div class="mini-stat-grid" id="roleStats"></div></article>
+      </section>
+
+      <section class="dashboard-grid" id="network">
+        <article class="panel span-8 network-panel"><div class="panel-head"><div><span class="section-kicker">ROUTE NETWORK</span><h2>Mapa da operação</h2></div><div class="panel-note" id="networkNote">26 aeroportos</div></div><div class="network-map" id="networkMap"></div></article>
+        <article class="panel span-4"><div class="panel-head"><div><span class="section-kicker">TOP DESTINATIONS</span><h2>Aeroportos</h2></div><button class="text-button" data-clear="airport">Ver todos</button></div><div class="ranking" id="airportRanking"></div></article>
+        <article class="panel span-6"><div class="panel-head"><div><span class="section-kicker">FREQUENCY</span><h2>Rotas mais voadas</h2></div></div><div class="ranking two-column" id="routeRanking"></div></article>
+        <article class="panel span-6 extremes-panel"><div class="panel-head"><div><span class="section-kicker">RECORDS</span><h2>Extremos e destaques</h2></div></div><div class="extremes-grid" id="extremesGrid"></div></article>
+      </section>
+
+      <section class="dashboard-grid" id="fleet">
+        <article class="panel span-7"><div class="panel-head"><div><span class="section-kicker">FLEET UTILISATION</span><h2>Matrículas por block time</h2></div><button class="text-button" data-clear="registration">Ver todas</button></div><div class="fleet-chart" id="fleetChart"></div></article>
+        <article class="panel span-5 aircraft-mix-panel"><div class="panel-head"><div><span class="section-kicker">AIRFRAME MIX</span><h2>Família Airbus</h2></div></div><div id="aircraftMix"></div></article>
+      </section>
+
+      <section class="dashboard-grid" id="crew">
+        <article class="panel span-7"><div class="panel-head"><div><span class="section-kicker">CREW NETWORK</span><h2>Comandantes</h2></div><button class="text-button" data-clear="captain">Ver todos</button></div><div class="crew-list" id="crewList"></div></article>
+        <article class="panel span-5"><div class="panel-head"><div><span class="section-kicker">NIGHT OPERATIONS</span><h2>Perfil noturno</h2></div></div><div id="nightProfile"></div></article>
+      </section>
+
+      <section class="panel flights-panel" id="flights">
+        <div class="panel-head table-head"><div><span class="section-kicker">SECTOR EXPLORER</span><h2>Todos os registos</h2><p id="tableSummary">96 registos</p></div><div class="table-controls"><select id="sortSelect" aria-label="Ordenar voos"><option value="date-desc">Mais recentes</option><option value="date-asc">Mais antigos</option><option value="duration-desc">Mais longos</option><option value="duration-asc">Mais curtos</option></select></div></div>
+        <div class="table-scroll"><table><thead><tr><th>Data</th><th>Voo</th><th>Rota</th><th>Horário UTC</th><th>Aeronave</th><th>Comandante</th><th>Função</th><th>Block</th><th>Night</th><th>Distância</th></tr></thead><tbody id="flightTableBody"></tbody></table></div>
+        <div class="pagination"><button id="prevPage">←</button><span id="pageLabel">Página 1</span><button id="nextPage">→</button></div>
+      </section>
+
+      <footer><span>DP Flight Intelligence · Multiplatform App</span><span id="footerMeta">Dados até 10/09/2026 · 94 voos + 2 simuladores</span></footer>
+    </main>
+  </div>
+  <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+  <div class="app-toast" id="appToast" role="status" aria-live="polite"><span id="toastText"></span><button id="toastAction">Atualizar</button></div>
+  <dialog class="install-dialog" id="installDialog">
+    <form method="dialog" class="dialog-card">
+      <button class="dialog-close" value="close" aria-label="Fechar">×</button>
+      <div class="dialog-icon">DP</div>
+      <span class="section-kicker">FLIGHT INTELLIGENCE APP</span>
+      <h2>Instalar neste dispositivo</h2>
+      <p id="installIntro">A app fica no ecrã principal, abre em modo completo e continua disponível sem internet.</p>
+      <div class="platform-grid">
+        <article data-platform="android"><strong>Android</strong><span>Menu do browser → Instalar app</span></article>
+        <article data-platform="ios"><strong>iPhone / iPad</strong><span>Partilhar → Adicionar ao ecrã principal</span></article>
+        <article data-platform="windows"><strong>Windows</strong><span>Chrome ou Edge → ícone de instalação na barra</span></article>
+        <article data-platform="mac"><strong>Mac</strong><span>Safari → Ficheiro → Adicionar à Dock</span></article>
+      </div>
+      <button class="button primary wide" id="nativeInstallButton" value="close" type="button">Instalar agora</button>
+      <small id="platformHint">Detetamos automaticamente o teu dispositivo.</small>
+    </form>
+  </dialog>
+  <dialog class="flight-detail-dialog" id="flightDetailDialog">
+    <div class="flight-detail-shell"><div class="detail-toolbar"><button class="button" id="detailDuplicateButton" type="button">Duplicate</button><button class="button primary" id="detailEditButton" type="button">Edit flight</button><button class="dialog-close" id="detailCloseButton" type="button" aria-label="Close">×</button></div><div id="flightDetailBody"></div></div>
+  </dialog>
+  <dialog class="export-dialog" id="exportDialog">
+    <div class="dialog-card export-card"><button class="dialog-close" id="exportCloseButton" type="button" aria-label="Close">×</button><span class="section-kicker">PROFESSIONAL EXPORT</span><h2>Export logbook</h2><p id="exportSelectionCount">All records selected</p><div class="export-format-grid"><button class="export-format" data-export-format="csv"><strong>CSV</strong><span>Universal structured data</span></button><button class="export-format" data-export-format="xlsx"><strong>XLSX</strong><span>Formatted Excel workbook</span></button><button class="export-format" data-export-format="pdf"><strong>PDF</strong><span>Professional printable logbook</span></button></div><div class="template-head"><strong>PDF template</strong><span>Official adapters are structurally prepared and intentionally disabled.</span></div><div class="template-list" id="exportTemplateList"></div></div>
+  </dialog>
+  <dialog class="roster-dialog" id="rosterDialog">
+    <div class="dialog-card roster-card"><button class="dialog-close" id="rosterCloseButton" type="button" aria-label="Close">×</button><span class="section-kicker">ROSTER CONNECTIONS</span><h2>Automatic roster import</h2><p>The secure provider architecture is ready. No airline connection is activated in this release.</p><div class="provider-list" id="rosterProviderList"></div><div class="pipeline-strip"><span>Authenticate</span><i>→</i><span>Fetch</span><i>→</i><span>Normalize</span><i>→</i><span>Reconcile</span><i>→</i><span>Preview</span><i>→</i><span>Commit</span></div></div>
+  </dialog>
+  <script src="./data.js"></script><script src="./core/store.js"></script><script src="./vendor/xlsx.full.min.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./core/flight-detail.js"></script><script src="./core/export-service.js"></script><script src="./core/roster-import.js"></script><script src="./i18n.js"></script><script src="./app.js"></script>
+</body>
+</html>
