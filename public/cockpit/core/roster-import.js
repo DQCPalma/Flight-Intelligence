@@ -10,7 +10,7 @@
   function minutes(a,b){if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return 0;const [ah,am]=a.split(":").map(Number),[bh,bm]=b.split(":").map(Number);let n=bh*60+bm-ah*60-am;if(n<0)n+=1440;return n}
   function iso(day,period){const [year,month]=period.split("-").map(Number);return `${year}-${String(month).padStart(2,"0")}-${String(Number(day)).padStart(2,"0")}`}
   function parseText(text,period,provider=selected||providers[0]){
-    const lines=String(text).replace(/\u00a0/g," ").split(/\\r?\\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean),records=[];let day="";
+    const lines=String(text).replace(/\u00a0/g," ").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean),records=[];let day="";
     for(const line of lines){
       const explicit=line.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\b/);if(explicit)day=`${explicit[3]}-${explicit[2].padStart(2,"0")}-${explicit[1].padStart(2,"0")}`;
       const named=line.match(/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*(\d{1,2})\b/i);if(named)day=iso(named[1],period);
