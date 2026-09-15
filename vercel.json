@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/cockpit/index.html"
+    },
+    {
+      "source": "/cockpit",
+      "destination": "/cockpit/index.html"
+    }
+  ]
+}
