@@ -54,7 +54,7 @@
   function companionBookmarklet(){
     const provider=(selected||providers[0]).id,period=$("rosterPeriod").value||new Date().toISOString().slice(0,7);
     const target=location.origin+location.pathname.replace(/[^/]+$/,"")+"companion.html";
-    const code="(()=>{const p={type:\\"FI_NETLINE_ROSTER\\",providerId:"+JSON.stringify(provider)+",period:"+JSON.stringify(period)+",capturedAt:new Date().toISOString(),source:\\"NetLine/Crew browser companion\\",text:document.body.innerText};open("+JSON.stringify(target)+"+\\\"#\\\"+encodeURIComponent(JSON.stringify(p)),\\\"_blank\\\")})()";
+    const code=`(()=>{const p={type:"FI_NETLINE_ROSTER",providerId:${JSON.stringify(provider)},period:${JSON.stringify(period)},capturedAt:new Date().toISOString(),source:"NetLine/Crew browser companion",text:document.body.innerText};open(${JSON.stringify(target)}+"#"+encodeURIComponent(JSON.stringify(p)),"_blank")})()`;
     return "javascript:"+code;
   }
   function installCompanion(){
