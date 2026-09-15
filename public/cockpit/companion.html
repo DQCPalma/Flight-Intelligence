@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flight Intelligence · Roster Capture</title>
+<style>body{font-family:system-ui;background:#07101d;color:#eef6ff;display:grid;place-items:center;min-height:100vh;margin:0}.card{max-width:560px;padding:32px;border:1px solid #28415e;border-radius:20px;background:#0c1726}h1{font-size:22px}p{line-height:1.5;color:#b8c8da}.ok{color:#72efc5}.bad{color:#ff9a9a}</style></head>
+<body><main class="card"><h1>Flight Intelligence</h1><p id="status">Receiving roster capture…</p></main>
+<script>
+(()=>{const status=document.getElementById("status"),KEY="flight-intelligence.netline.capture.v1",CHANNEL="flight-intelligence-netline";try{const raw=decodeURIComponent(location.hash.slice(1));if(!raw)throw new Error("No roster capture received.");const payload=JSON.parse(raw);if(payload.type!=="FI_NETLINE_ROSTER"||!payload.text)throw new Error("Invalid roster capture.");localStorage.setItem(KEY,JSON.stringify(payload));if("BroadcastChannel"in window){const channel=new BroadcastChannel(CHANNEL);channel.postMessage(payload);setTimeout(()=>channel.close(),500)}status.className="ok";status.textContent="Roster captured securely. Return to Flight Intelligence — the preview will appear automatically.";setTimeout(()=>{location.href="./index.html#roster"},900)}catch(error){status.className="bad";status.textContent=error.message||"Could not receive roster capture."}})();
+</script></body></html>
