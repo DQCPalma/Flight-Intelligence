@@ -1,5 +1,5 @@
-const CACHE = "flight-intelligence-v17";
-const CORE = ["./", "./index.html", "./companion.html", "./app.css", "./app.js", "./data.js", "./i18n.js", "./core/store.js", "./core/roster-store.js", "./core/roster-view.js", "./core/flight-detail.js", "./core/export-service.js", "./core/roster-import.js", "./core/profile.js", "./vendor/xlsx.full.min.js", "./vendor/jspdf.umd.min.js", "./vendor/pdf.min.mjs", "./vendor/pdf.worker.min.mjs", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE = "flight-intelligence-v18";
+const CORE = ["./", "./index.html", "./companion.html", "./app.css", "./app.js", "./data.js", "./i18n.js", "./core/store.js", "./core/logbook-import.js", "./core/roster-store.js", "./core/roster-view.js", "./core/flight-detail.js", "./core/export-service.js", "./core/roster-import.js", "./core/profile.js", "./vendor/xlsx.full.min.js", "./vendor/jspdf.umd.min.js", "./vendor/pdf.min.mjs", "./vendor/pdf.worker.min.mjs", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
@@ -14,7 +14,7 @@ self.addEventListener("fetch", event => {
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
 
-  if (event.request.mode === "navigate" || requestUrl.pathname.endsWith("/data.js")) {
+  if (event.request.mode === "navigate" || requestUrl.pathname.endsWith("/data.js") || requestUrl.pathname.endsWith(".js")) {
     event.respondWith(fetch(event.request).then(response => {
       const copy = response.clone();
       caches.open(CACHE).then(cache => cache.put(event.request, copy));
