@@ -70,13 +70,13 @@
     state = derived([...state.records, copy]); persist(); return copy;
   }
   function add(raw) { const record=normalize({...raw,id:nextId()},nextId()); state=derived([...state.records,record]); persist(); return record; }
-  function importMany(rawRecords) {
+  function replaceAll(rawRecords){const records=rawRecords.map((raw,i)=>normalize({...raw,id:i+1},i+1));state=derived(records);persist();return{created:records.length,skipped:0,total:rawRecords.length};}\n  function importMany(rawRecords) {
     const keys=new Set(state.records.map(r=>[r.date,r.flight,r.dep,r.arr].join("|")));
     let created=0,skipped=0; const appended=[];
     rawRecords.forEach(raw=>{const normalized=normalize(raw,nextId()+appended.length),key=[normalized.date,normalized.flight,normalized.dep,normalized.arr].join("|");if(keys.has(key)){skipped++;return;}keys.add(key);appended.push(normalized);created++;});
     if(appended.length){state=derived([...state.records,...appended]);persist();}
     return{created,skipped,total:rawRecords.length};
   }
-  window.FI_STORE = { getState: () => state, get: id => state.records.find(r => String(r.id) === String(id)), update, remove, duplicate, add, importMany, subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }, reset() { localStorage.removeItem(KEY); state = load(); persist(); }, duration };
+  window.FI_STORE = { getState: () => state, get: id => state.records.find(r => String(r.id) === String(id)), update, remove, duplicate, add, importMany, replaceAll, subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }, reset() { localStorage.removeItem(KEY); state = load(); persist(); }, duration };
   window.LOGBOOK_DATA = state;
 })();
