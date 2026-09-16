@@ -1,5 +1,7 @@
 {
   "framework": null,
+  "buildCommand": "rm -rf vercel-static && mkdir -p vercel-static && cp -R public/. vercel-static/",
+  "outputDirectory": "vercel-static",
   "rewrites": [
     {
       "source": "/",
