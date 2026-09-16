@@ -19,12 +19,12 @@
       captain: text(raw.captain, 100) || null, flight: text(raw.flight, 24).toUpperCase(),
       airline: text(raw.airline || (role === "SIM" ? "Training" : "Eurowings"), 80),
       route: "", blockMin: min(raw.blockMin), flightMin: min(raw.flightMin), simMin: min(raw.simMin),
-      nightMin: min(raw.nightMin), ifrMin: min(raw.ifrMin), sicMin: min(raw.sicMin), role,
+      nightMin: min(raw.nightMin), ifrMin: min(raw.ifrMin), picMin: min(raw.picMin), sicMin: min(raw.sicMin), dualMin: min(raw.dualMin), instructorMin: min(raw.instructorMin), role,
       toDay: count(raw.toDay), toNight: count(raw.toNight), ldgDay: count(raw.ldgDay), ldgNight: count(raw.ldgNight),
       notes: text(raw.notes, 4000), verified: text(raw.verified, 160)
     };
     record.route = `${record.dep}–${record.arr}`;
-    if (!record.flightMin && record.takeoff && record.landing) record.flightMin = duration(record.takeoff, record.landing);
+    if (!record.blockMin && role !== "SIM" && record.off && record.on) record.blockMin = duration(record.off, record.on);\n    if (!record.flightMin && role !== "SIM") record.flightMin = record.blockMin || (record.takeoff && record.landing ? duration(record.takeoff, record.landing) : 0);
     return record;
   };
   function duration(start, end) {
