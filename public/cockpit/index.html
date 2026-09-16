@@ -14,9 +14,9 @@
   <meta name="description" content="Dashboard interativo do logbook de Diogo Palma.">
   <title>Diogo Palma · Flight Intelligence</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307111f'/%3E%3Cpath d='M9 35 55 17 38 38 36 54 27 42 15 45Z' fill='none' stroke='%235de6ff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./app.css?v=1.6.0">
+  <link rel="apple-touch-icon" href="/cockpit/icons/icon-192.png">
+  <link rel="manifest" href="/cockpit/manifest.webmanifest">
+  <link rel="stylesheet" href="/cockpit/app.css?v=1.6.0">
 </head>
 <body>
   <div class="app-splash" id="appSplash" aria-hidden="true"><div class="splash-mark">DP</div><strong>FLIGHT INTELLIGENCE</strong><span>Preparing flight data</span></div>
@@ -144,6 +144,6 @@
   </dialog>
   <dialog class="logbook-import-dialog" id="logbookImportDialog"><div class="dialog-card logbook-import-card"><button class="dialog-close" id="logbookImportClose" type="button" aria-label="Close">×</button><span class="section-kicker">LOGBOOK IMPORT</span><h2>Import existing logbook</h2><p>Import your historical logbook using the Flight Intelligence Excel template. Supported formats: XLSX, XLS and CSV.</p><label class="roster-drop logbook-import-drop"><input id="logbookImportFile" type="file" accept=".xlsx,.xls,.csv"><strong>Choose Excel or CSV file</strong><span>XLSX · XLS · CSV</span></label><div class="roster-status" id="logbookImportStatus" aria-live="polite">Choose an Excel or CSV logbook file.</div><div class="roster-preview" id="logbookImportPreview"></div><div class="roster-actions"><button class="button" id="logbookImportCancel" type="button">Cancel</button><button class="button primary" id="logbookImportCommit" type="button" disabled>Import logbook</button></div></div></dialog>
   <dialog class="profile-dialog" id="profileDialog"><div class="dialog-card profile-card"><button class="dialog-close" id="profileCloseButton" type="button" aria-label="Close">×</button><div id="profileBody"></div></div></dialog>
-<script src="./data.js"></script><script src="./core/store.js?v=1.8.1"></script><script src="./vendor/xlsx.full.min.js"></script><script src="./core/logbook-import.js?v=1.8.1"></script><script src="./core/roster-store.js?v=1.5.0"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./core/flight-detail.js?v=1.3.1"></script><script src="./core/export-service.js"></script><script src="./core/roster-view.js?v=1.5.2"></script><script src="./core/roster-import.js?v=1.7.0"></script><script src="./core/profile.js"></script><script src="./i18n.js?v=1.4.0"></script><script src="./app.js?v=1.8.1"></script>
+<script src="/cockpit/data.js"></script><script src="/cockpit/core/store.js?v=1.8.1"></script><script src="/cockpit/vendor/xlsx.full.min.js"></script><script src="/cockpit/core/logbook-import.js?v=1.8.1"></script><script src="/cockpit/core/roster-store.js?v=1.5.0"></script><script src="/cockpit/vendor/jspdf.umd.min.js"></script><script src="/cockpit/core/flight-detail.js?v=1.3.1"></script><script src="/cockpit/core/export-service.js"></script><script src="/cockpit/core/roster-view.js?v=1.5.2"></script><script src="/cockpit/core/roster-import.js?v=1.7.0"></script><script src="/cockpit/core/profile.js"></script><script src="/cockpit/i18n.js?v=1.4.0"></script><script src="/cockpit/app.js?v=1.8.1"></script>
 </body>
 </html>
