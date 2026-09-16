@@ -24,7 +24,8 @@
       notes: text(raw.notes, 4000), verified: text(raw.verified, 160)
     };
     record.route = `${record.dep}–${record.arr}`;
-    if (!record.blockMin && role !== "SIM" && record.off && record.on) record.blockMin = duration(record.off, record.on);\n    if (!record.flightMin && role !== "SIM") record.flightMin = record.blockMin || (record.takeoff && record.landing ? duration(record.takeoff, record.landing) : 0);
+    if (!record.blockMin && role !== "SIM" && record.off && record.on) record.blockMin = duration(record.off, record.on);
+    if (!record.flightMin && role !== "SIM") record.flightMin = record.blockMin || (record.takeoff && record.landing ? duration(record.takeoff, record.landing) : 0);
     return record;
   };
   function duration(start, end) {
@@ -70,7 +71,8 @@
     state = derived([...state.records, copy]); persist(); return copy;
   }
   function add(raw) { const record=normalize({...raw,id:nextId()},nextId()); state=derived([...state.records,record]); persist(); return record; }
-  function replaceAll(rawRecords){const records=rawRecords.map((raw,i)=>normalize({...raw,id:i+1},i+1));state=derived(records);persist();return{created:records.length,skipped:0,total:rawRecords.length};}\n  function importMany(rawRecords) {
+  function replaceAll(rawRecords){const records=rawRecords.map((raw,i)=>normalize({...raw,id:i+1},i+1));state=derived(records);persist();return{created:records.length,skipped:0,total:rawRecords.length};}
+  function importMany(rawRecords) {
     const keys=new Set(state.records.map(r=>[r.date,r.flight,r.dep,r.arr].join("|")));
     let created=0,skipped=0; const appended=[];
     rawRecords.forEach(raw=>{const normalized=normalize(raw,nextId()+appended.length),key=[normalized.date,normalized.flight,normalized.dep,normalized.arr].join("|");if(keys.has(key)){skipped++;return;}keys.add(key);appended.push(normalized);created++;});
