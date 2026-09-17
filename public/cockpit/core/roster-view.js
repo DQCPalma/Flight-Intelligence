@@ -21,7 +21,8 @@
   let selectedDate = today();
   let viewMode = "monthly";
   let feedFrame = 0;
-  let programmaticFeedScroll = false;\n  let agendaOpen = false;
+  let programmaticFeedScroll = false;
+  let agendaOpen = false;
 
   function combinedItems() {
     const logged = (window.FI_STORE?.getState()?.records || []).map(record => ({ ...record, type: record.role === "SIM" ? "simulator" : "flight", origin: "logbook", loggedId: record.id }));
@@ -229,7 +230,8 @@
     window.scrollTo({ top:0, behavior:"smooth" });
   }
   function showOverview() { $("rosterView").hidden = true; $("overviewView").hidden = false; }
-  function changeMonth(delta) {\n    agendaOpen = false;
+  function changeMonth(delta) {
+    agendaOpen = false;
     const [year, month] = visibleMonth.split("-").map(Number);
     const next = new Date(Date.UTC(year, month - 1 + delta, 1));
     visibleMonth = `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}`;
