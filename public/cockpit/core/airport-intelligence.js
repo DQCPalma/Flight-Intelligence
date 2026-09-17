@@ -10,6 +10,6 @@ function load(force){if(ready&&!force)return Promise.resolve(byCode.size);if(loa
 function get(code){return byCode.get(norm(code))||null;}
 function label(code){var a=get(code),c=norm(code);if(!a)return c;var p=a.iata||a.icao||a.ident||c;return a.city?p+" · "+a.city:(a.name?p+" · "+a.name:p);}
 function resolveCodes(codes){return load(false).then(function(){var unresolved=[];(codes||[]).forEach(function(c){if(c&&!get(c))unresolved.push(norm(c));});return{resolved:(codes||[]).length-unresolved.length,unresolved:unresolved};});}
-window.FI_AIRPORT={get:get,label:label,load:load,resolveCodes:resolveCodes,onReady:function(fn){listeners.push(fn);},source:"OurAirports Public Domain"};
+window.FI_AIRPORT={get:get,label:label,load:load,resolveCodes:resolveCodes,register:function(code,a){put({icao:norm(code),iata:a.iata||"",ident:norm(code),local:"",name:a.city||code,city:a.city||"",country:a.country||"",lat:a.lat,lon:a.lon,source:"seed"});},onReady:function(fn){listeners.push(fn);},source:"OurAirports Public Domain"};
 seed();
 })();
