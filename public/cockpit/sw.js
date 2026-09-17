@@ -1,4 +1,4 @@
-const CACHE = "flight-intelligence-v18.23";
+const CACHE = "flight-intelligence-v18.24";
 const CORE = ["./", "./index.html", "./companion.html", "./app.css", "./app.js", "./data.js", "./i18n.js", "./core/store.js", "./core/airport-intelligence.js", "./core/universal-import.js", "./core/logbook-import.js", "./core/globe-network.js", "./core/roster-store.js", "./core/roster-view.js", "./core/flight-detail.js", "./core/export-service.js", "./core/roster-import.js", "./core/profile.js", "./vendor/xlsx.full.min.js", "./vendor/jspdf.umd.min.js", "./vendor/pdf.min.mjs", "./vendor/pdf.worker.min.mjs", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", event => {event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));});
 self.addEventListener("activate", event => {event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));});
