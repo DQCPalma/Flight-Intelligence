@@ -1,15 +1,71 @@
 (() => {
-  "use strict";
-  // Canonical airport intelligence layer. Records remain ICAO internally; UI resolves to IATA + city.
-  window.FI_AIRPORTS = {
-    EDDB:{iata:"BER",city:"Berlin",country:"Germany",lat:52.3667,lon:13.5033}, EDDC:{iata:"DRS",city:"Dresden",country:"Germany",lat:51.1328,lon:13.7672}, EDDE:{iata:"ERF",city:"Erfurt",country:"Germany",lat:50.9798,lon:10.9581}, EDDG:{iata:"FMO",city:"Münster",country:"Germany",lat:52.1346,lon:7.6848}, EDDH:{iata:"HAM",city:"Hamburg",country:"Germany",lat:53.6304,lon:9.9882}, EDDK:{iata:"CGN",city:"Cologne",country:"Germany",lat:50.8659,lon:7.1427}, EDDM:{iata:"MUC",city:"Munich",country:"Germany",lat:48.3538,lon:11.7861}, EDDN:{iata:"NUE",city:"Nuremberg",country:"Germany",lat:49.4987,lon:11.0780}, EDDP:{iata:"LEJ",city:"Leipzig",country:"Germany",lat:51.4239,lon:12.2364}, EDDR:{iata:"SCN",city:"Saarbrücken",country:"Germany",lat:49.2146,lon:7.1095}, EDDS:{iata:"STR",city:"Stuttgart",country:"Germany",lat:48.6899,lon:9.2219}, EDDV:{iata:"HAJ",city:"Hannover",country:"Germany",lat:52.4611,lon:9.6851}, EDDW:{iata:"BRE",city:"Bremen",country:"Germany",lat:53.0475,lon:8.7867}, EDLP:{iata:"PAD",city:"Paderborn",country:"Germany",lat:51.6141,lon:8.6163}, EDLW:{iata:"DTM",city:"Dortmund",country:"Germany",lat:51.5183,lon:7.6122}, EDSB:{iata:"FKB",city:"Karlsruhe / Baden-Baden",country:"Germany",lat:48.7794,lon:8.0805},
-    GCLP:{iata:"LPA",city:"Gran Canaria",country:"Spain",lat:27.9319,lon:-15.3866}, HEGN:{iata:"HRG",city:"Hurghada",country:"Egypt",lat:27.1783,lon:33.7994}, LEMG:{iata:"AGP",city:"Málaga",country:"Spain",lat:36.6749,lon:-4.4991}, LEPA:{iata:"PMI",city:"Palma de Mallorca",country:"Spain",lat:39.5517,lon:2.7388}, LFSB:{iata:"BSL",city:"Basel / Mulhouse",country:"Switzerland / France",lat:47.5896,lon:7.5299}, LOWG:{iata:"GRZ",city:"Graz",country:"Austria",lat:46.9911,lon:15.4396}, LOWS:{iata:"SZG",city:"Salzburg",country:"Austria",lat:47.7933,lon:13.0043}, LOWW:{iata:"VIE",city:"Vienna",country:"Austria",lat:48.1103,lon:16.5697}, LSZH:{iata:"ZRH",city:"Zurich",country:"Switzerland",lat:47.4581,lon:8.5555},
-    LPPT:{iata:"LIS",city:"Lisbon",country:"Portugal",lat:38.7742,lon:-9.1342}, LPPR:{iata:"OPO",city:"Porto",country:"Portugal",lat:41.2481,lon:-8.6814}, LPFR:{iata:"FAO",city:"Faro",country:"Portugal",lat:37.0144,lon:-7.9659}, LPMA:{iata:"FNC",city:"Funchal",country:"Portugal",lat:32.6979,lon:-16.7745}, LPPD:{iata:"PDL",city:"Ponta Delgada",country:"Portugal",lat:37.7412,lon:-25.6979}, LPHR:{iata:"HOR",city:"Horta",country:"Portugal",lat:38.5199,lon:-28.7159}, LPLA:{iata:"TER",city:"Lajes / Terceira",country:"Portugal",lat:38.7618,lon:-27.0908}, LPPS:{iata:"PXO",city:"Porto Santo",country:"Portugal",lat:33.0734,lon:-16.3500},
-    LPCS:{iata:"CAT",city:"Cascais",country:"Portugal",lat:38.7249,lon:-9.3552}, LPEV:{iata:"EVR",city:"Évora",country:"Portugal",lat:38.5335,lon:-7.8896}, LPMT:{iata:"",city:"Montijo",country:"Portugal",lat:38.7039,lon:-9.0359}, LPMR:{iata:"",city:"Monte Real",country:"Portugal",lat:39.8283,lon:-8.8875}, LPOV:{iata:"",city:"Ovar",country:"Portugal",lat:40.9159,lon:-8.6459}, LPBJ:{iata:"BYJ",city:"Beja",country:"Portugal",lat:38.0789,lon:-7.9324}, LPVR:{iata:"VRL",city:"Vila Real",country:"Portugal",lat:41.2743,lon:-7.7205}, LPVZ:{iata:"VSE",city:"Viseu",country:"Portugal",lat:40.7255,lon:-7.8889}, LPCO:{iata:"CBP",city:"Coimbra",country:"Portugal",lat:40.1588,lon:-8.4708}, LPSJ:{iata:"SJZ",city:"São Jorge",country:"Portugal",lat:38.6655,lon:-28.1758}, LPPI:{iata:"PIX",city:"Pico",country:"Portugal",lat:38.5543,lon:-28.4413}, LPFL:{iata:"FLW",city:"Flores",country:"Portugal",lat:39.4553,lon:-31.1314}, LPCR:{iata:"CVU",city:"Corvo",country:"Portugal",lat:39.6715,lon:-31.1136}, LPAZ:{iata:"SMA",city:"Santa Maria",country:"Portugal",lat:36.9714,lon:-25.1706}
-  };
-  window.FI_AIRPORT = {
-    get(code){ return window.FI_AIRPORTS[String(code||"").trim().toUpperCase()] || null; },
-    label(code){ const c=String(code||"").trim().toUpperCase(),a=this.get(c); if(!a)return c; return (a.iata? a.iata+" · ":"")+a.city; },
-    unresolved(records){ const s=new Set(); (records||[]).forEach(r=>[r.dep,r.arr].forEach(c=>{if(c&&!this.get(c))s.add(c)})); return [...s].sort(); }
-  };
+"use strict";
+const OA="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv";
+const DB="flight-intelligence-airports", STORE="airports", META="meta", VERSION=1;
+const mem=new Map(), aliases=new Map(), listeners=new Set();
+const seed=window.FI_AIRPORTS||{};
+const norm=v=>String(v||"").trim().toUpperCase().replace(/\s+/g,"");
+const clean=v=>String(v||"").trim();
+function canonical(raw){
+  if(!raw)return null;
+  const icao=norm(raw.icao||raw.icao_code||raw.gps_code||raw.ident);
+  const iata=norm(raw.iata||raw.iata_code);
+  const ident=norm(raw.ident);
+  const local=norm(raw.local_code);
+  const key=icao||iata||ident||local;
+  if(!key)return null;
+  return {key,icao:icao||"",iata:iata||"",ident:ident||key,localCode:local||"",name:clean(raw.name),city:clean(raw.city||raw.municipality),country:clean(raw.country||raw.iso_country),countryCode:clean(raw.countryCode||raw.iso_country),region:clean(raw.region||raw.iso_region),type:clean(raw.type),scheduledService:clean(raw.scheduled_service),lat:Number(raw.lat??raw.latitude_deg),lon:Number(raw.lon??raw.longitude_deg),source:raw.source||"OurAirports"};
+}
+function index(a){
+  if(!a)return;
+  mem.set(a.key,a);
+  [a.key,a.icao,a.iata,a.ident,a.localCode].filter(Boolean).forEach(k=>aliases.set(norm(k),a.key));
+}
+Object.entries(seed).forEach(([icao,a])=>index(canonical({...a,icao,ident:icao,source:"Flight Intelligence seed"})));
+function db(){
+  return new Promise((resolve,reject)=>{const q=indexedDB.open(DB,VERSION);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:"key"});["icao","iata","ident","localCode"].forEach(x=>s.createIndex(x,x,{unique:false}))}if(!d.objectStoreNames.contains(META))d.createObjectStore(META,{keyPath:"key"})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+}
+function txGet(store,key){return db().then(d=>new Promise((resolve,reject)=>{const q=d.transaction(store).objectStore(store).get(key);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)}))}
+async function lookupDb(code){
+  const c=norm(code); if(!c)return null; const d=await db();
+  return new Promise(resolve=>{const s=d.transaction(STORE).objectStore(STORE),names=c.length===3?["iata","localCode","ident","icao"]:["icao","ident","localCode","iata"];let i=0;const next=()=>{if(i>=names.length)return resolve(null);const q=s.index(names[i++]).get(c);q.onsuccess=()=>q.result?resolve(q.result):next();q.onerror=next};next()});
+}
+async function get(code){
+  const c=norm(code); if(!c)return null;
+  const key=aliases.get(c); if(key&&mem.has(key))return mem.get(key);
+  const a=await lookupDb(c); if(a)index(a); return a;
+}
+function getSync(code){const key=aliases.get(norm(code));return key?mem.get(key)||null:null}
+function labelSync(code){const c=norm(code),a=getSync(c);if(!a)return c;const primary=a.iata||a.icao||a.ident||c,place=a.city||a.name;return place?primary+" · "+place:primary}
+function parseCsv(text){
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++}else if(ch==='"')q=false;else cell+=ch}else if(ch==='"')q=true;else if(ch===","){row.push(cell);cell=""}else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell=""}else if(ch!=="\r")cell+=ch}
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  const h=rows.shift()||[];return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]||""])));
+}
+async function refresh(force=false){
+  const meta=await txGet(META,"dataset").catch(()=>null),age=Date.now()-(meta?.updatedAt||0);
+  if(!force&&meta&&age<7*864e5)return {updated:false,count:meta.count,updatedAt:meta.updatedAt};
+  const res=await fetch(OA,{cache:"no-store"});if(!res.ok)throw Error("Airport dataset HTTP "+res.status);
+  const records=parseCsv(await res.text()).map(canonical).filter(Boolean),d=await db();
+  await new Promise((resolve,reject)=>{const t=d.transaction([STORE,META],"readwrite"),s=t.objectStore(STORE);s.clear();records.forEach(a=>s.put(a));t.objectStore(META).put({key:"dataset",updatedAt:Date.now(),count:records.length,source:"OurAirports Public Domain"});t.oncomplete=resolve;t.onerror=()=>reject(t.error)});
+  records.forEach(index);listeners.forEach(fn=>fn({type:"refresh",count:records.length}));return {updated:true,count:records.length};
+}
+async function hydrate(codes){
+  const unique=[...new Set((codes||[]).map(norm).filter(Boolean))],resolved=[],unresolved=[];
+  for(const c of unique){const a=await get(c);(a?resolved:unresolved).push(a||c)}
+  if(unresolved.length&&navigator.onLine){try{await refresh(false);unresolved.length=0;for(const c of unique){const a=await get(c);if(!a)unresolved.push(c)}}catch(_){}}
+  return {resolved,unresolved};
+}
+async function normalizeRecords(records){
+  const codes=[...new Set((records||[]).flatMap(r=>[r.dep,r.arr]).map(norm).filter(Boolean))],audit=await hydrate(codes);
+  const map={};for(const c of codes){const a=await get(c);map[c]=a}
+  return {records:(records||[]).map(r=>{const dep=map[norm(r.dep)],arr=map[norm(r.arr)];return {...r,dep:dep?.icao||dep?.ident||norm(r.dep),arr:arr?.icao||arr?.ident||norm(r.arr),depAirport:dep||null,arrAirport:arr||null}}),audit:{totalCodes:codes.length,resolved:codes.length-audit.unresolved.length,unresolved:audit.unresolved}};
+}
+async function warm(){
+  const meta=await txGet(META,"dataset").catch(()=>null);if(!meta&&navigator.onLine)refresh(false).catch(()=>{});
+}
+window.FI_AIRPORT={get,getSync,label:labelSync,labelSync,hydrate,normalizeRecords,refresh,warm,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},source:{name:"OurAirports",url:OA,license:"Public Domain"}};
+window.FI_AIRPORTS=seed;
+warm();
 })();
