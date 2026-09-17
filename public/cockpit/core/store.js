@@ -80,6 +80,6 @@
     if(appended.length){state=derived([...state.records,...appended]);persist();}
     return{created,skipped,total:rawRecords.length};
   }
-  window.FI_STORE = { getState: () => state, get: id => state.records.find(r => String(r.id) === String(id)), update, remove, duplicate, add, importMany, replaceAll, clear, subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }, reset() { localStorage.removeItem(KEY); state = load(); persist(); }, duration };
+  window.FI_STORE = { getState: () => state, getBaselineRecords: () => clone(original.records || []), get: id => state.records.find(r => String(r.id) === String(id)), update, remove, duplicate, add, importMany, replaceAll, clear, subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }, reset() { localStorage.removeItem(KEY); state = load(); persist(); }, duration };
   window.LOGBOOK_DATA = state;
 })();
