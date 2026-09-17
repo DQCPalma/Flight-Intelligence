@@ -6,8 +6,13 @@ let parsed=[];
 function mins(v){
   if(v==null||v==="")return 0;
   if(v instanceof Date&&!isNaN(v))return v.getUTCHours()*60+v.getUTCMinutes()+Math.round(v.getUTCSeconds()/60);
+  if(typeof v==="object"){
+    if(Number.isFinite(v.days)||Number.isFinite(v.hours)||Number.isFinite(v.minutes)||Number.isFinite(v.seconds))return Math.round((+v.days||0)*1440+(+v.hours||0)*60+(+v.minutes||0)+(+v.seconds||0)/60);
+    if(Number.isFinite(v.h)||Number.isFinite(v.m)||Number.isFinite(v.s))return Math.round((+v.h||0)*60+(+v.m||0)+(+v.s||0)/60);
+  }
   if(typeof v==="number"){if(!Number.isFinite(v))return 0;const n=Math.abs(v);return Math.round(n<1?n*1440:n*60)}
   const s=String(v).trim();
+  if(/^\[object Object\]$/i.test(s))return 0;
   let m=s.match(/^(?:(\d+)\s+days?[,]?\s*)?(\d{1,3}):(\d{2})(?::(\d{2}(?:\.\d+)?))?$/i);
   if(m)return (+m[1]||0)*1440+(+m[2])*60+(+m[3])+Math.round((+m[4]||0)/60);
   m=s.match(/^(\d+(?:[.,]\d+)?)\s*h(?:ours?)?$/i);if(m)return Math.round(parseFloat(m[1].replace(",","."))*60);
@@ -23,7 +28,7 @@ function duration(a,b){if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return 
 function date(v){if(v instanceof Date&&!isNaN(v))return [v.getUTCFullYear(),String(v.getUTCMonth()+1).padStart(2,"0"),String(v.getUTCDate()).padStart(2,"0")].join("-");if(typeof v==="number"){const d=XLSX.SSF.parse_date_code(v);return d?String(d.y).padStart(4,"0")+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0"):""}const s=String(v||"").trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?"":d.toISOString().slice(0,10)}
 function num(v){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.round(n)):0}
 function mapRow(r){
- const sim=mins(r.TIME_TOTALSIM),off=clock(r.TIME_DEP),on=clock(r.TIME_ARR),sourceTotal=mins(r.TIME_TOTAL),fallback=!sim?duration(off,on):0,total=sourceTotal||fallback;
+ const sim=mins(r.TIME_TOTALSIM),off=clock(r.TIME_DEP),on=clock(r.TIME_ARR),sourceTotal=mins(r.TIME_TOTAL),fallback=!sim?duration(off,on):0,total=sim?0:(sourceTotal||fallback);
  const pic=mins(r.TIME_PIC),sic=mins(r.TIME_SIC),dual=mins(r.TIME_DUAL),instructor=mins(r.TIME_INSTRUCTOR),toDay=num(r.TO_DAY),toNight=num(r.TO_NIGHT),ldgDay=num(r.LDG_DAY),ldgNight=num(r.LDG_NIGHT);
  const role=sim?"SIM":(toDay+toNight+ldgDay+ldgNight>0?"PF":"PM");
  return{date:date(r.PILOTLOG_DATE),dep:String(r.AF_DEP||"").trim().toUpperCase(),arr:String(r.AF_ARR||"").trim().toUpperCase(),off,on,takeoff:off,landing:on,model:String(r.AC_MODEL||"").trim().toUpperCase(),registration:String(r.AC_REG||"").trim().toUpperCase(),captain:String(r.PILOT1_NAME||"").trim()||null,flight:"",airline:sim?"Training":"Imported logbook",blockMin:total,flightMin:total,simMin:sim,nightMin:mins(r.TIME_NIGHT),ifrMin:mins(r.TIME_IFR),picMin:pic,sicMin:sic,dualMin:dual,instructorMin:instructor,role,toDay,toNight,ldgDay,ldgNight,notes:sourceTotal?"Imported from standard Flight Intelligence logbook template":(fallback?"Block reconstructed from OUT/IN":"Imported simulator/training record"),verified:sourceTotal?"Logbook file import":"Logbook file import · validated fallback"};
