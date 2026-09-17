@@ -1,0 +1,23 @@
+(function(){
+"use strict";
+function key(v){return String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+var F={
+ date:["PILOTLOG_DATE","Date","Flight Date","FlightDate","Datum"],
+ dep:["AF_DEP","From","Departure","Departure Airport","Origin","Origin ICAO","From ICAO"],
+ arr:["AF_ARR","To","Arrival","Arrival Airport","Destination","Destination ICAO","To ICAO"],
+ off:["TIME_DEP","Off","Off Block","OffBlock","Block Off","Out","Out Time"],
+ on:["TIME_ARR","On","On Block","OnBlock","Block On","In","In Time"],
+ block:["TIME_TOTAL","Block","Block Time","BlockTime","Total Flight Time","Flight Time","Total Time"],
+ model:["AC_MODEL","Aircraft Type","AircraftType","Type","AC Type","Aircraft"],
+ reg:["AC_REG","Registration","Aircraft Registration","Reg","Tail","Tail Number"],
+ captain:["PILOT1_NAME","Captain","Commander","PIC Name","Pilot in Command"],
+ flight:["Flight","Flight Number","FlightNumber","Flight No","Flt No"],
+ night:["TIME_NIGHT","Night","Night Time"],ifr:["TIME_IFR","IFR","IFR Time"],pic:["TIME_PIC","PIC","PIC Time"],sic:["TIME_SIC","SIC","SIC Time","Co-Pilot"],dual:["TIME_DUAL","Dual","Dual Time"],instructor:["TIME_INSTRUCTOR","Instructor","Instructor Time"],sim:["TIME_TOTALSIM","SIM","Simulator","SIM Time","FSTD","FSTD Time"],
+ toDay:["TO_DAY","Takeoffs Day","Day Takeoffs"],toNight:["TO_NIGHT","Takeoffs Night","Night Takeoffs"],ldgDay:["LDG_DAY","Landings Day","Day Landings"],ldgNight:["LDG_NIGHT","Landings Night","Night Landings"],
+ role:["Role","Function","Pilot Function","Duty Function"],airline:["Airline","Operator","Company"],notes:["Notes","Remarks","Comments"]
+};
+function find(headers,names){var hs=headers.map(function(h){return{h:h,k:key(h)};}),i,j;for(i=0;i<names.length;i++){for(j=0;j<hs.length;j++)if(hs[j].k===key(names[i]))return hs[j].h;}return null;}
+function detect(rows){var headers=Object.keys(rows[0]||{}).filter(function(x){return x!=="__cells";}),m={};Object.keys(F).forEach(function(f){m[f]=find(headers,F[f]);});var n=headers.map(key),name="Generic Excel / CSV";if(n.indexOf("pilotlogdate")>=0&&n.indexOf("afdep")>=0)name="Flight Intelligence / PilotLog";else if(n.some(function(x){return x.indexOf("logten")>=0;}))name="LogTen Pro";else if(n.some(function(x){return x.indexOf("offblock")>=0;}))name="OFF Block";else if(n.some(function(x){return x.indexOf("netline")>=0;}))name="NetLine / Crew";else if(n.some(function(x){return x.indexOf("aircraftregistration")>=0;})&&m.block)name="PilotLog / CrewLounge";var missing=["date","dep","arr"].filter(function(x){return!m[x];}),mapped=Object.keys(m).filter(function(x){return m[x];}).length;return{name:name,map:m,missing:missing,confidence:Math.round(mapped/Object.keys(F).length*100),headers:headers};}
+function parse(rows,u){var s=detect(rows);if(s.missing.length)throw new Error("Could not identify required fields: "+s.missing.join(", "));function val(r,f){var h=s.map[f];return h?r[h]:"";}function cell(r,f){var h=s.map[f];return h&&r.__cells?r.__cells[h]:null;}var out=rows.map(function(r){function cv(f){return u.durationCell(cell(r,f))||u.mins(val(r,f));}function num(f){return u.num(val(r,f));}var sim=cv("sim"),off=u.clock(val(r,"off")),on=u.clock(val(r,"on")),src=cv("block"),total=sim?0:(src||u.duration(off,on)),td=num("toDay"),tn=num("toNight"),ld=num("ldgDay"),ln=num("ldgNight"),rr=String(val(r,"role")||"").toUpperCase(),role=sim?"SIM":(/\b(PF|PIC|P1|CAPTAIN|COMMANDER)\b/.test(rr)?"PF":(/\b(PM|PNF|SIC|P2|COPILOT|CO-PILOT)\b/.test(rr)?"PM":(td+tn+ld+ln?"PF":"PM")));return{date:u.date(val(r,"date")),dep:String(val(r,"dep")||"").trim().toUpperCase(),arr:String(val(r,"arr")||"").trim().toUpperCase(),off:off,on:on,takeoff:off,landing:on,model:String(val(r,"model")||"").trim().toUpperCase(),registration:String(val(r,"reg")||"").trim().toUpperCase(),captain:String(val(r,"captain")||"").trim()||null,flight:String(val(r,"flight")||"").trim().toUpperCase(),airline:String(val(r,"airline")||"").trim()||(sim?"Training":"Imported logbook"),blockMin:total,flightMin:total,simMin:sim,nightMin:cv("night"),ifrMin:cv("ifr"),picMin:cv("pic"),sicMin:cv("sic"),dualMin:cv("dual"),instructorMin:cv("instructor"),role:role,toDay:td,toNight:tn,ldgDay:ld,ldgNight:ln,notes:String(val(r,"notes")||"").trim()||("Imported from "+s.name),verified:"Universal import · "+s.name};}).filter(function(r){return r.date&&(r.dep||r.arr||r.simMin);});return{records:out,schema:s};}
+window.FI_UNIVERSAL_IMPORT={detect:detect,parse:parse,fields:F};
+})();
