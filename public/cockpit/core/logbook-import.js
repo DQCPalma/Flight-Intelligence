@@ -47,7 +47,8 @@ function clock(v){
 function duration(a,b){if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return 0;const [ah,am]=a.split(":").map(Number),[bh,bm]=b.split(":").map(Number);let n=bh*60+bm-ah*60-am;if(n<0)n+=1440;return n}
 function date(v){if(v instanceof Date&&!isNaN(v))return [v.getUTCFullYear(),String(v.getUTCMonth()+1).padStart(2,"0"),String(v.getUTCDate()).padStart(2,"0")].join("-");if(typeof v==="number"){const d=XLSX.SSF.parse_date_code(v);return d?String(d.y).padStart(4,"0")+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0"):""}const s=String(v||"").trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?"":d.toISOString().slice(0,10)}
 function num(v){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.round(n)):0}
-window.FI_IMPORT_UTIL={mins:mins,durationCell:durationCell,clock:clock,duration:duration,date:date,num:num};\nfunction mapRow(r){
+window.FI_IMPORT_UTIL={mins:mins,durationCell:durationCell,clock:clock,duration:duration,date:date,num:num};
+function mapRow(r){
  const cv=(name)=>durationCell(r.__cells?.[name])||mins(r[name]),sim=cv("TIME_TOTALSIM"),off=clock(r.TIME_DEP),on=clock(r.TIME_ARR),sourceTotal=cv("TIME_TOTAL"),fallback=!sim?duration(off,on):0,total=sim?0:(sourceTotal||fallback);
  const pic=cv("TIME_PIC"),sic=cv("TIME_SIC"),dual=cv("TIME_DUAL"),instructor=cv("TIME_INSTRUCTOR"),toDay=num(r.TO_DAY),toNight=num(r.TO_NIGHT),ldgDay=num(r.LDG_DAY),ldgNight=num(r.LDG_NIGHT);
  const role=sim?"SIM":(toDay+toNight+ldgDay+ldgNight>0?"PF":"PM");
