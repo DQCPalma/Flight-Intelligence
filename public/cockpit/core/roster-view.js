@@ -21,7 +21,7 @@
   let selectedDate = today();
   let viewMode = "monthly";
   let feedFrame = 0;
-  let programmaticFeedScroll = false;
+  let programmaticFeedScroll = false;\n  let agendaOpen = false;
 
   function combinedItems() {
     const logged = (window.FI_STORE?.getState()?.records || []).map(record => ({ ...record, type: record.role === "SIM" ? "simulator" : "flight", origin: "logbook", loggedId: record.id }));
@@ -89,7 +89,7 @@
       cells.push(`<button class="roster-day${date === selectedDate ? " selected" : ""}${date === today() ? " today" : ""}${dayItems.length ? " has-duty" : ""}" type="button" data-roster-date="${date}" aria-label="${esc(dateLabel(date))}, ${dayItems.length} ${t(dayItems.length === 1 ? "oneRecord" : "records")}"><span class="roster-day-number">${day}</span><div class="roster-day-events">${chips}${more}</div></button>`);
     }
     $("rosterCalendar").innerHTML = cells.join("");
-    document.querySelectorAll("[data-roster-date]").forEach(button => button.addEventListener("click", () => { selectedDate = button.dataset.rosterDate; render(); }));
+    document.querySelectorAll("[data-roster-date]").forEach(button => button.addEventListener("click", () => { selectedDate = button.dataset.rosterDate; agendaOpen = true; render(); requestAnimationFrame(() => document.querySelector(".roster-agenda-panel")?.classList.add("drawer-open")); }));
   }
 
   function activityDetails(item) {
@@ -229,7 +229,7 @@
     window.scrollTo({ top:0, behavior:"smooth" });
   }
   function showOverview() { $("rosterView").hidden = true; $("overviewView").hidden = false; }
-  function changeMonth(delta) {
+  function changeMonth(delta) {\n    agendaOpen = false;
     const [year, month] = visibleMonth.split("-").map(Number);
     const next = new Date(Date.UTC(year, month - 1 + delta, 1));
     visibleMonth = `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}`;
