@@ -1,6 +1,7 @@
 (function(){
   "use strict";
   const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ROSTER_SCRIPT_URL=document.currentScript?.src||new URL("core/roster-import.js",document.baseURI).href;
   const IATA={PMI:"LEPA",HAJ:"EDDV",FMO:"EDDG",STR:"EDDS",DUS:"EDDL",BER:"EDDB",MUC:"EDDM",NUE:"EDDN",LEJ:"EDDP",ERF:"EDDE",DRS:"EDDC",HAM:"EDDH",CGN:"EDDK",BRE:"EDDW",PAD:"EDLP",DTM:"EDLW",FKB:"EDSB",SCN:"EDDR",LPA:"GCLP",HRG:"HEGN",AGP:"LEMG",BSL:"LFSB",GRZ:"LOWG",SZG:"LOWS",VIE:"LOWW",FAO:"LPFR",ZRH:"LSZH",PRG:"LKPR",BIO:"LEBB",KRK:"EPKK",GOT:"ESGG",LNZ:"LOWL",FMM:"EDJA",BIA:"LFKB"};
   const providers=[{id:"eurowings-europe",name:"Eurowings Europe",airline:"Eurowings Europe",code:"EWE",description:"FlyBase · NetLine/Crew"},{id:"eurowings-germany",name:"Eurowings Germany",airline:"Eurowings GmbH",code:"EWG",description:"FlyBase · NetLine/Crew"}];
   let selected=null,preview=[];
@@ -23,7 +24,7 @@
     const grouped={};unique.filter(r=>r.role!=="SIM"&&(!r.type||r.type==="flight")).forEach(r=>(grouped[r.date]??=[]).push(r));Object.values(grouped).forEach(dayRows=>dayRows.forEach((r,i)=>{const pf=dayRows.length===1||(dayRows.length===2&&i===0)||(dayRows.length>=3&&i<2);r.role=pf?"PF":"PM";r.ldgDay=pf?1:0;r.toDay=pf?1:0}));
     return unique
   }
-  async function pdfText(file){const pdfjs=await import("../vendor/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc=new URL("./vendor/pdf.worker.min.mjs",document.baseURI).href;const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise,out=[];for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),content=await page.getTextContent(),viewport=page.getViewport({scale:1}),matrix=viewport.transform,items=content.items.filter(i=>i.str?.trim()).map(i=>{const x=i.transform[4],y=i.transform[5];return{x:matrix[0]*x+matrix[2]*y+matrix[4],y:matrix[1]*x+matrix[3]*y+matrix[5],s:i.str.trim()}});for(let col=0;col<3;col++){const part=items.filter(i=>i.x>=viewport.width*col/3&&i.x<viewport.width*(col+1)/3).sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);let y=null,line=[];for(const item of part){if(y!==null&&Math.abs(item.y-y)>2){out.push(line.join(" "));line=[]}line.push(item.s);y=item.y}if(line.length)out.push(line.join(" "))}}return out.join("\n")}
+  async function pdfText(file){const pdfModuleUrl=new URL("../vendor/pdf.min.mjs",ROSTER_SCRIPT_URL).href,workerUrl=new URL("../vendor/pdf.worker.min.mjs",ROSTER_SCRIPT_URL).href,pdfjs=await import(pdfModuleUrl);pdfjs.GlobalWorkerOptions.workerSrc=workerUrl;const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise,out=[];for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),content=await page.getTextContent(),viewport=page.getViewport({scale:1}),matrix=viewport.transform,items=content.items.filter(i=>i.str?.trim()).map(i=>{const x=i.transform[4],y=i.transform[5];return{x:matrix[0]*x+matrix[2]*y+matrix[4],y:matrix[1]*x+matrix[3]*y+matrix[5],s:i.str.trim()}});for(let col=0;col<3;col++){const part=items.filter(i=>i.x>=viewport.width*col/3&&i.x<viewport.width*(col+1)/3).sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);let y=null,line=[];for(const item of part){if(y!==null&&Math.abs(item.y-y)>2){out.push(line.join(" "));line=[]}line.push(item.s);y=item.y}if(line.length)out.push(line.join(" "))}}return out.join("\n")}
   function sheetText(file){return file.arrayBuffer().then(buf=>{const wb=XLSX.read(buf,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_csv(ws,{FS:" ",RS:"\n"})})}
   async function fileText(file){const ext=file.name.split(".").pop().toLowerCase();if(ext==="pdf")return pdfText(file);if(["xlsx","xls"].includes(ext))return sheetText(file);return file.text()}
   function setStatus(message,error=false){$("rosterStatus").textContent=message;$("rosterStatus").classList.toggle("error",error)}
@@ -40,7 +41,7 @@
   function acceptCapture(raw){
     const payload=capturePayload(raw);if(!payload||!payload.text.trim())return false;
     if(payload.providerId){const provider=providers.find(p=>p.id===payload.providerId);if(provider){selected=provider;renderProviders();renderConnection()}}
-    if(/^\\d{4}-\\d{2}$/.test(payload.period))$("rosterPeriod").value=payload.period;
+    if(/^\d{4}-\d{2}$/.test(payload.period))$("rosterPeriod").value=payload.period;
     analyseText(payload.text,payload.source||"NetLine/Crew companion");
     setStatus("Roster received from NetLine/Crew · "+preview.length+" items ready for review.");return true;
   }
