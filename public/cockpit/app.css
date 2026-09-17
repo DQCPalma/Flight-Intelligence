@@ -44,27 +44,30 @@ body{padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-righ
 @media(max-width:980px){.nav-list{grid-template-columns:repeat(8,minmax(34px,1fr))}.roster-command-bar{align-items:flex-start}.roster-day{min-height:98px}.roster-agenda{grid-template-columns:1fr 1fr}}
 @media(max-width:680px){.roster-command-bar{display:block;padding:17px}.roster-command-actions{justify-content:flex-start;margin-top:14px}.roster-command-actions .primary{margin-left:auto}.roster-kpis{grid-template-columns:1fr 1fr}.roster-kpis article{padding:11px}.roster-kpis article>span{width:31px;height:31px}.roster-calendar-panel{padding:8px}.roster-weekdays span{font-size:.58rem;letter-spacing:.03em}.roster-day{min-height:66px;padding:5px}.roster-day-number{width:23px;height:23px;margin-bottom:5px}.roster-day-events{display:flex;gap:3px;flex-wrap:wrap}.roster-chip{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--cyan)}.roster-chip.logged{background:var(--cyan)}.roster-chip.scheduled{background:var(--lime)}.roster-chip.attention{background:var(--amber)}.roster-chip.simulator{background:var(--violet)}.roster-chip b,.roster-chip small,.roster-more{display:none}.roster-agenda{grid-template-columns:1fr}.roster-agenda-panel{padding:15px}.roster-legend{justify-content:flex-start;gap:10px 14px}.roster-event-main>div{display:block}.roster-event-main span{display:block;margin-top:2px}.nav-list{grid-template-columns:repeat(8,minmax(32px,1fr))}.nav-item{padding:7px 2px}}
 
-/* Roster Calendar First XL · v18.32 */
-#rosterMonthlyView.roster-layout{display:block!important;position:relative}
-#rosterMonthlyView .roster-calendar-panel{width:100%;padding:16px 18px 18px}
-#rosterMonthlyView .roster-day{min-height:148px;padding:10px 11px}
-#rosterMonthlyView .roster-day-number{width:30px;height:30px;font-size:.78rem;margin-bottom:8px}
-#rosterMonthlyView .roster-day-events{gap:5px}
-#rosterMonthlyView .roster-chip{padding:6px 7px;gap:7px;border-left-width:3px}
-#rosterMonthlyView .roster-chip b{font-size:.66rem;line-height:1.25}
-#rosterMonthlyView .roster-chip small{font-size:.59rem;flex:0 0 auto}
-#rosterMonthlyView .roster-more{font-size:.62rem;padding:2px 6px}
-#rosterMonthlyView .roster-agenda-panel{position:fixed!important;z-index:1200;top:0;right:0;width:min(430px,92vw);height:100dvh;margin:0;padding:30px 22px 24px;border-radius:22px 0 0 22px;overflow-y:auto;background:linear-gradient(180deg,#102239,#081525 55%,#07111f);border:1px solid var(--line-hi);box-shadow:-28px 0 80px rgba(0,0,0,.48);transform:translateX(105%);opacity:0;visibility:hidden;transition:transform .28s cubic-bezier(.22,.8,.25,1),opacity .2s ease,visibility .28s;backdrop-filter:blur(24px)}
-#rosterMonthlyView .roster-agenda-panel.drawer-open{transform:translateX(0);opacity:1;visibility:visible}
-#rosterMonthlyView .roster-agenda-panel.drawer-open:before{content:"";position:fixed;inset:0 430px 0 0;background:rgba(1,6,12,.42);backdrop-filter:blur(2px);pointer-events:none}
-.roster-drawer-close{position:absolute;top:18px;right:18px;width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025);color:var(--muted);font:400 1.25rem/1 inherit;cursor:pointer;z-index:2}
-.roster-drawer-close:hover{color:var(--text);border-color:var(--line-hi);background:rgba(93,230,255,.06)}
-#rosterMonthlyView .roster-agenda-panel .panel-head{padding-right:42px;margin-bottom:18px}
-#rosterMonthlyView .roster-agenda-panel .panel-head h2{font-size:1.35rem;margin-top:5px}
-#rosterMonthlyView .roster-agenda{grid-template-columns:1fr!important;gap:10px}
-#rosterMonthlyView .roster-agenda-item{padding:14px;min-height:88px}
-@media(max-width:1180px){#rosterMonthlyView .roster-day{min-height:132px}}
-@media(max-width:680px){#rosterMonthlyView .roster-calendar-panel{padding:8px}#rosterMonthlyView .roster-day{min-height:72px;padding:5px}#rosterMonthlyView .roster-agenda-panel{width:100vw;border-radius:0}#rosterMonthlyView .roster-agenda-panel.drawer-open:before{display:none}}
+/* Roster Hybrid Calendar · v18.35 */
+#rosterMonthlyView.roster-layout{display:grid!important;grid-template-columns:minmax(0,4fr) minmax(245px,1fr);gap:12px;align-items:start}
+#rosterMonthlyView .roster-calendar-panel{padding:14px;min-width:0}
+#rosterMonthlyView .roster-day{min-height:126px;padding:8px}
+#rosterMonthlyView .roster-day-events{gap:4px}
+#rosterMonthlyView .roster-chip{padding:5px 6px;gap:5px}
+#rosterMonthlyView .roster-chip b{font-size:.61rem;line-height:1.2}
+#rosterMonthlyView .roster-chip small{font-size:.54rem;flex:0 0 auto}
+#rosterMonthlyView .roster-agenda-panel{position:sticky!important;top:10px;width:auto;height:auto;max-height:calc(100vh - 24px);padding:16px;border-radius:18px;overflow-y:auto;transform:none!important;opacity:1!important;visibility:visible!important;box-shadow:var(--shadow);backdrop-filter:none}
+#rosterMonthlyView .roster-agenda-panel .panel-head{margin-bottom:12px}
+#rosterMonthlyView .roster-agenda-panel .panel-head h2{font-size:1.02rem;margin-top:4px}
+#rosterMonthlyView .roster-agenda{grid-template-columns:1fr!important;gap:7px}
+#rosterMonthlyView .roster-agenda-item{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:9px;min-height:68px}
+#rosterMonthlyView .roster-event-icon{width:29px;height:29px}
+#rosterMonthlyView .roster-event-main>div{display:block}
+#rosterMonthlyView .roster-event-main strong{display:block;font-size:.66rem;line-height:1.25}
+#rosterMonthlyView .roster-event-main span{display:block;margin-top:2px;font-size:.59rem}
+#rosterMonthlyView .roster-event-main p{font-size:.61rem;margin:4px 0 2px}
+#rosterMonthlyView .roster-event-main small{font-size:.54rem}
+#rosterMonthlyView .roster-open{display:none}
+.roster-drawer-close{display:none!important}
+@media(max-width:1180px){#rosterMonthlyView.roster-layout{grid-template-columns:minmax(0,3fr) minmax(230px,1fr)}#rosterMonthlyView .roster-day{min-height:112px}}
+@media(max-width:900px){#rosterMonthlyView.roster-layout{grid-template-columns:1fr}#rosterMonthlyView .roster-agenda-panel{position:static!important;max-height:none}#rosterMonthlyView .roster-agenda{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:680px){#rosterMonthlyView .roster-calendar-panel{padding:8px}#rosterMonthlyView .roster-day{min-height:66px;padding:5px}#rosterMonthlyView .roster-agenda{grid-template-columns:1fr!important}}
 
 /* Roster Monthly / Daily */
 .main,.roster-workspace,.roster-daily-panel,.roster-day-rail-shell{min-width:0}.roster-workspace,.roster-daily-panel,.roster-day-rail-shell{max-width:100%}.roster-layout[hidden],.roster-daily-panel[hidden]{display:none!important}
