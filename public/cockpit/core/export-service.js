@@ -16,8 +16,10 @@
   function easaPdf(){
     if(!window.jspdf?.jsPDF)throw new Error("PDF engine unavailable");
     const data=rows(),p=pilot(),doc=new jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
-    const W=297,H=210,X=18,Y=11,TW=261,ROWS=20,RH=5.72,HEAD=18.4,ink=[15,22,28],muted=[72,82,90],blue=[29,111,164],pale=[238,244,248];
-    const num=v=>Math.max(0,Number(v)||0), tm=v=>num(v)?hm(v):"", ct=v=>num(v)?String(Math.round(num(v))):"", date=v=>v?String(v).split("-").reverse().join("-"):"";
+    const W=297,H=210,X=11,Y=6.2,TW=275,H1=7.5,H2=8.2,H3=8.4,HEAD=H1+H2+H3,ROWS=20,RH=6.55,TH=9.35;
+    const DATA_Y=Y+HEAD,DATA_END=DATA_Y+ROWS*RH,TOTAL_END=DATA_END+TH*3;
+    const ink=[8,8,8],muted=[40,40,40];
+    const num=v=>Math.max(0,Number(v)||0),ct=v=>num(v)?String(Math.round(num(v))):"",date=v=>v?String(v).split("-").reverse().join("-"):"";
     const isSim=r=>String(r.role||"").toUpperCase()==="SIM"||num(r.simMin)>0;
     const val=(r,...ks)=>{for(const k of ks)if(r?.[k]!==undefined&&r?.[k]!==null&&r?.[k]!=="")return r[k];return""};
     const pic=r=>num(val(r,"picMin","pic"))||(String(r.role||"").toUpperCase()==="PIC"?num(r.blockMin):0);
@@ -27,57 +29,121 @@
     const multi=r=>isSim(r)?0:(num(val(r,"multiPilotMin","multiMin"))||(!single(r)?num(r.blockMin):0));
     const total=rs=>({single:rs.reduce((a,r)=>a+single(r),0),multi:rs.reduce((a,r)=>a+multi(r),0),flight:rs.reduce((a,r)=>a+(isSim(r)?0:num(r.blockMin||r.flightMin)),0),night:rs.reduce((a,r)=>a+num(r.nightMin),0),ifr:rs.reduce((a,r)=>a+num(r.ifrMin),0),pic:rs.reduce((a,r)=>a+pic(r),0),sic:rs.reduce((a,r)=>a+sic(r),0),dual:rs.reduce((a,r)=>a+dual(r),0),instr:rs.reduce((a,r)=>a+instr(r),0),sim:rs.reduce((a,r)=>a+num(r.simMin),0),toD:rs.reduce((a,r)=>a+num(r.toDay),0),toN:rs.reduce((a,r)=>a+num(r.toNight),0),ldgD:rs.reduce((a,r)=>a+num(r.ldgDay),0),ldgN:rs.reduce((a,r)=>a+num(r.ldgNight),0)});
     const zero=()=>total([]),add=(a,b)=>Object.fromEntries(Object.keys(a).map(k=>[k,num(a[k])+num(b[k])]));
-    const text=(v,x,y,size=4,style="normal",align="center",mw)=>{doc.setTextColor(...ink);doc.setFont("helvetica",style);doc.setFontSize(size);doc.text(String(v??""),x,y,{align,maxWidth:mw});};
-    const sub=(v,x,y,size=2.65,align="center")=>{doc.setTextColor(...muted);doc.setFont("helvetica","normal");doc.setFontSize(size);doc.text(String(v??""),x,y,{align});};
-    const box=(x,y,w,h,lw=.18)=>{doc.setDrawColor(20,20,20);doc.setLineWidth(lw);doc.rect(x,y,w,h)};
-    const fit=(v,x,y,w,size=3.7,style="normal")=>{let z=size;doc.setFont("helvetica",style);while(z>2.5&&doc.getTextWidth(String(v??""))>w-1.2){z-=.15;doc.setFontSize(z)}text(v,x,y,z,style,"center",w-1)};
+    function solid(lw=.18){doc.setDrawColor(...ink);doc.setLineWidth(lw);doc.setLineDashPattern([],0)}
+    function dashed(lw=.16){doc.setDrawColor(...ink);doc.setLineWidth(lw);doc.setLineDashPattern([1.0,.9],0)}
+    function line(x1,y1,x2,y2,lw=.18,dash=false){dash?dashed(lw):solid(lw);doc.line(x1,y1,x2,y2);solid()}
+    function box(x,y,w,h,lw=.18){solid(lw);doc.rect(x,y,w,h)}
+    function txt(v,x,y,size=5,style="normal",align="center",mw){doc.setTextColor(...ink);doc.setFont("helvetica",style);doc.setFontSize(size);doc.text(String(v??""),x,y,{align,maxWidth:mw})}
+    function fit(v,x,y,w,size=5.6,style="normal"){let z=size;doc.setFont("helvetica",style);doc.setFontSize(z);while(z>3.1&&doc.getTextWidth(String(v??""))>w-1.4){z-=.15;doc.setFontSize(z)}txt(v,x,y,z,style,"center",w-1)}
+    function italic(v,x,y,size=3.2,align="center",mw){txt(v,x,y,size,"italic",align,mw)}
+    function timeParts(v){const n=num(v);return n?[String(Math.floor(n/60)),String(n%60).padStart(2,"0")]:["",""]}
+    function timeValue(v,x,y,w,size=6.0,style="normal"){const [h,m]=timeParts(v);if(!h&&!m)return;txt(h,x+w/2-.7,y,size,style,"right");txt(m,x+w/2+.7,y,size,style,"left")}
+    function dashedTimeAxis(x,y1,y2){line(x,y1,x,y2,.14,true)}
+    function doubleFrame(){box(X-1.5,Y-1.5,TW+3,TOTAL_END-Y+3,.55);box(X-.65,Y-.65,TW+1.3,TOTAL_END-Y+1.3,.16)}
+    function headerMain(n,pt,en,x,w){txt(n,x+w/2,Y+4.9,7.2,"bold");txt(pt,x+w/2,Y+H1+4.6,4.8,"normal","center",w-1);italic(en,x+w/2,Y+H1+6.8,3.15,"center",w-1)}
+    function headerSub(pt,en,x,w){txt(pt,x+w/2,Y+H1+H2+3.4,4.0,"normal","center",w-1);if(en)italic(en,x+w/2,Y+H1+H2+5.8,2.95,"center",w-1)}
+    function arrowLabel(pt,en,y,x2){const tx=x2-18;txt(pt,tx,y+3.1,4.35,"normal","right");italic(en,tx,y+5.5,2.8,"right");line(tx+2,y+4.1,x2-2.3,y+4.1,.18,false);line(x2-4.7,y+2.7,x2-2.3,y+4.1,.18,false);line(x2-4.7,y+5.5,x2-2.3,y+4.1,.18,false)}
+    function cleanRemark(r){const s=String(r.notes||"").trim();if(!s||/^Imported from\b/i.test(s)||/^Roster\b/i.test(s))return"";return s}
     function intro(){
       doc.setFillColor(255,255,255);doc.rect(0,0,W,H,"F");
       doc.setDrawColor(230,237,242);doc.setLineWidth(1);doc.circle(149,78,39);
       doc.setDrawColor(238,243,247);doc.setLineWidth(7);doc.line(119,91,178,68);
-      doc.setTextColor(...blue);doc.setFont("helvetica","normal");doc.setFontSize(27);doc.text("FLIGHT INTELLIGENCE",149,73,{align:"center"});
+      doc.setTextColor(29,111,164);doc.setFont("helvetica","normal");doc.setFontSize(27);doc.text("FLIGHT INTELLIGENCE",149,73,{align:"center"});
       doc.setTextColor(35,48,61);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("EASA FLIGHT CREW LOGBOOK",149,86,{align:"center"});
-      doc.setFillColor(...blue);doc.roundedRect(34,123,229,55,1.5,1.5,"F");
+      doc.setFillColor(29,111,164);doc.roundedRect(34,123,229,55,1.5,1.5,"F");
       doc.setTextColor(255,255,255);doc.setFontSize(14);doc.text(p.name||"Pilot",149,151,{align:"center"});
       doc.setFont("helvetica","normal");doc.setFontSize(6.5);doc.text("Generated by Flight Intelligence",149,162,{align:"center"});
       doc.addPage();
       doc.setFillColor(29,43,66);doc.rect(34,25,52,160,"F");
       const fields=[["Name",p.name||""],["Date of Birth",p.dob||p.dateOfBirth||""],["Career Started",p.careerStarted||""],["City, Country",p.cityCountry||""],["Address",p.address||""],["Licence",p.licence||""],["Licence number",p.licenceNumber||""],["Authority",p.authority||"EASA"],["Contact",p.email||p.contact||""]];
       let yy=44;fields.forEach(([k,v],i)=>{doc.setTextColor(255,255,255);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.text(k,81,yy,{align:"right"});doc.setTextColor(40,54,75);doc.setFont("helvetica","bold");doc.text(String(v||""),89,yy,{maxWidth:155});yy+=i===5?20:12});
-      doc.setTextColor(...blue);doc.setFontSize(15);doc.text("FLIGHT INTELLIGENCE",252,31,{align:"right"});
-      doc.setTextColor(...muted);doc.setFont("helvetica","normal");doc.setFontSize(6);doc.text("Pilot profile",252,37,{align:"right"});
+      doc.setTextColor(29,111,164);doc.setFontSize(15);doc.text("FLIGHT INTELLIGENCE",252,31,{align:"right"});
+      doc.setTextColor(72,82,90);doc.setFont("helvetica","normal");doc.setFontSize(6);doc.text("Pilot profile",252,37,{align:"right"});
       doc.addPage();
-      doc.setTextColor(...blue);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("FLIGHT INTELLIGENCE",42,56);
+      doc.setTextColor(29,111,164);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("FLIGHT INTELLIGENCE",42,56);
       doc.setTextColor(38,51,71);doc.setFontSize(10);doc.text("EASA Flight Crew Logbook",42,67);
-      doc.setFillColor(...blue);doc.rect(34,123,229,55,"F");
+      doc.setFillColor(29,111,164);doc.rect(34,123,229,55,"F");
       doc.setTextColor(255,255,255);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.text("Professional export prepared for pilot record keeping",252,163,{align:"right"});
       doc.setFontSize(6);doc.text("Generated "+new Date().toLocaleDateString("en-GB"),252,170,{align:"right"});
     }
-    const headerTitle=(n,pt,en,x,w)=>{text(n,x+w/2,Y+2.6,4.8,"bold");text(pt,x+w/2,Y+6.3,3.65,"bold");sub(en,x+w/2,Y+8.8,2.85)};
-    function sumBands(y,cells,pageT,prevT,allT){
-      const bands=[["TOTAL DA PÁGINA","Total this page",pageT],["TRANSPORTE DAS PÁGINAS ANTERIORES","Total from previous page",prevT],["TOTAIS GERAIS","Totals",allT]];
-      bands.forEach((b,j)=>{const yy=y+j*5.2;doc.line(X,yy,X+TW,yy);text(b[0],132,yy+2.15,2.9,"normal","right");sub(b[1],132,yy+4.0,2.2,"right");cells.forEach(c=>{if(!c.key)return;const v=b[2][c.key];text(c.count?ct(v):tm(v),c.x+c.w/2,yy+3.25,j===2?3.8:3.45,j===2?"bold":"normal")})});doc.line(X,y+15.6,X+TW,y+15.6);
-    }
     function left(rs,prevT,pageT,allT){
-      const widths=[16,32,32,39,36,18,18,40,15,15],names=[["1","DATA","DATE"],["2","PARTIDA","Departure"],["3","CHEGADA","Arrival"],["4","AERONAVE","Aircraft"],["5","TEMPO EM MONOPILOTO","Single pilot time"],["6","TEMPO EM MULTIPILOTO","Multi-pilot time"],["7","TEMPO TOTAL DE VOO","Total time of flight"],["8","NOME DO PILOTO COMANDANTE","Name of pilot in command"],["","DESCOLAGENS","Take-offs"],["","ATERRAGENS","Landings"]];
-      let x=X,c=[];widths.forEach((w,i)=>{c.push({x,w});headerTitle(...names[i],x,w);x+=w});
-      const hy=Y+9.7;box(X,Y,TW,HEAD+ROWS*RH+15.6,.3);c.forEach((q,i)=>{if(i)doc.line(q.x, Y, q.x,hy+HEAD-9.7+ROWS*RH+15.6);box(q.x,hy,q.w,HEAD-9.7)});
-      const halves=[1,2,3,8,9];halves.forEach(i=>doc.line(c[i].x+c[i].w/2,hy+7,c[i].x+c[i].w/2,hy+HEAD-9.7+ROWS*RH+15.6));
-      sub("LOCAL / Place",c[1].x+c[1].w*.25,hy+5);sub("HORA / Time",c[1].x+c[1].w*.75,hy+5);sub("LOCAL / Place",c[2].x+c[2].w*.25,hy+5);sub("HORA / Time",c[2].x+c[2].w*.75,hy+5);
-      sub("MARCA, MODELO / Model",c[3].x+c[3].w*.25,hy+5);sub("MATRÍCULA / Registration",c[3].x+c[3].w*.75,hy+5);sub("SE",c[4].x+c[4].w*.25,hy+5);sub("ME",c[4].x+c[4].w*.75,hy+5);sub("D",c[8].x+c[8].w*.25,hy+5);sub("N",c[8].x+c[8].w*.75,hy+5);sub("D",c[9].x+c[9].w*.25,hy+5);sub("N",c[9].x+c[9].w*.75,hy+5);
-      let y=Y+HEAD;for(let i=0;i<ROWS;i++,y+=RH){doc.line(X,y,X+TW,y);const r=rs[i];if(!r)continue;fit(date(r.date),c[0].x+c[0].w/2,y+3.75,c[0].w,4.25,"bold");fit(r.dep,c[1].x+c[1].w*.25,y+3.75,c[1].w/2,4.55,"bold");fit(r.off||"",c[1].x+c[1].w*.75,y+3.75,c[1].w/2,4.35,"bold");fit(r.arr,c[2].x+c[2].w*.25,y+3.75,c[2].w/2,4.55,"bold");fit(r.on||"",c[2].x+c[2].w*.75,y+3.75,c[2].w/2,4.35,"bold");fit(r.model||"",c[3].x+c[3].w*.25,y+3.75,c[3].w/2,4.25,"bold");fit(r.registration||"",c[3].x+c[3].w*.75,y+3.75,c[3].w/2,4.25,"bold");text(tm(single(r)),c[4].x+c[4].w*.75,y+3.75,4.25,"bold");text(tm(multi(r)),c[5].x+c[5].w/2,y+3.75,4.25,"bold");text(isSim(r)?"":tm(r.blockMin||r.flightMin),c[6].x+c[6].w/2,y+3.75,4.25,"bold");fit(r.captain||"",c[7].x+c[7].w/2,y+3.75,c[7].w,3.75,"bold");text(ct(r.toDay),c[8].x+c[8].w*.25,y+3.75,4.25,"bold");text(ct(r.toNight),c[8].x+c[8].w*.75,y+3.75,4.25,"bold");text(ct(r.ldgDay),c[9].x+c[9].w*.25,y+3.75,4.25,"bold");text(ct(r.ldgNight),c[9].x+c[9].w*.75,y+3.75,4.25,"bold")}
-      const cells=[{x:c[4].x+c[4].w/2,w:c[4].w/2,key:"single"},{x:c[5].x,w:c[5].w,key:"multi"},{x:c[6].x,w:c[6].w,key:"flight"},{x:c[8].x,w:c[8].w/2,key:"toD",count:true},{x:c[8].x+c[8].w/2,w:c[8].w/2,key:"toN",count:true},{x:c[9].x,w:c[9].w/2,key:"ldgD",count:true},{x:c[9].x+c[9].w/2,w:c[9].w/2,key:"ldgN",count:true}];sumBands(y,cells,pageT,prevT,allT);
+      const widths=[16,36,36,36,36,18,18,39,20,20],c=[];let x=X;
+      widths.forEach(w=>{c.push({x,w});x+=w});
+      doubleFrame();box(X,Y,TW,TOTAL_END-Y,.18);
+      line(X,Y+H1,X+TW,Y+H1);line(X,Y+H1+H2,X+TW,Y+H1+H2);line(X,DATA_Y,X+TW,DATA_Y);
+      for(let i=1;i<c.length;i++)line(c[i].x,Y,c[i].x,i<4?DATA_END:TOTAL_END);
+      const depSplit=c[1].x+c[1].w*2/3,arrSplit=c[2].x+c[2].w*2/3,acSplit=c[3].x+c[3].w/2,singleSplit=c[4].x+c[4].w/2,toSplit=c[8].x+c[8].w/2,ldgSplit=c[9].x+c[9].w/2;
+      line(depSplit,Y+H1+H2,depSplit,DATA_END);line(arrSplit,Y+H1+H2,arrSplit,DATA_END);line(acSplit,Y+H1+H2,acSplit,DATA_END);line(singleSplit,Y+H1+H2,singleSplit,TOTAL_END);line(toSplit,Y+H1+H2,toSplit,TOTAL_END);line(ldgSplit,Y+H1+H2,ldgSplit,TOTAL_END);
+      headerMain("1","DATA","",c[0].x,c[0].w);headerSub("DATE","(dd/mm/yy)",c[0].x,c[0].w);
+      headerMain("2","PARTIDA","Departure",c[1].x,c[1].w);headerSub("LOCAL","Place",c[1].x,c[1].w*2/3);headerSub("HORA","Time",depSplit,c[1].w/3);
+      headerMain("3","CHEGADA","Arrival",c[2].x,c[2].w);headerSub("LOCAL","Place",c[2].x,c[2].w*2/3);headerSub("HORA","Time",arrSplit,c[2].w/3);
+      headerMain("4","AERONAVE","Aircraft",c[3].x,c[3].w);headerSub("MARCA, MODELO, VARIANTE","Model, mark, variant",c[3].x,c[3].w/2);headerSub("MATRÍCULA","Registration",acSplit,c[3].w/2);
+      headerMain("5","TEMPO EM MONOPILOTO","Single pilot time",c[4].x,c[4].w);headerSub("SE","",c[4].x,c[4].w/2);headerSub("ME","",singleSplit,c[4].w/2);
+      headerMain("6","TEMPO EM MULTIPILOTO","Multi-pilot time",c[5].x,c[5].w);
+      headerMain("7","TEMPO TOTAL DE VOO","Total time of flight",c[6].x,c[6].w);
+      headerMain("8","NOME DO PILOTO COMANDANTE","Name of pilot in command",c[7].x,c[7].w);
+      headerMain("","DESCOLAGENS","Take-offs",c[8].x,c[8].w);headerSub("D","",c[8].x,c[8].w/2);headerSub("N","",toSplit,c[8].w/2);
+      headerMain("","ATERRAGENS","Landings",c[9].x,c[9].w);headerSub("D","",c[9].x,c[9].w/2);headerSub("N","",ldgSplit,c[9].w/2);
+      for(let i=0;i<=ROWS;i++)line(X,DATA_Y+i*RH,X+TW,DATA_Y+i*RH,.16);
+      const timeSubs=[
+        [c[4].x,c[4].w/2],[singleSplit,c[4].w/2],[c[5].x,c[5].w],[c[6].x,c[6].w]
+      ];
+      timeSubs.forEach(([sx,sw])=>dashedTimeAxis(sx+sw/2,DATA_Y,TOTAL_END));
+      let y=DATA_Y;
+      for(let i=0;i<ROWS;i++,y+=RH){const r=rs[i];if(!r)continue;const ty=y+4.35;
+        fit(date(r.date),c[0].x+c[0].w/2,ty,c[0].w,5.5,"normal");
+        fit(r.dep||"",c[1].x+c[1].w/3,ty,c[1].w*2/3,6.0,"normal");fit(r.off||"",depSplit+c[1].w/6,ty,c[1].w/3,5.7,"normal");
+        fit(r.arr||"",c[2].x+c[2].w/3,ty,c[2].w*2/3,6.0,"normal");fit(r.on||"",arrSplit+c[2].w/6,ty,c[2].w/3,5.7,"normal");
+        fit(r.model||"",c[3].x+c[3].w/4,ty,c[3].w/2,5.7,"normal");fit(r.registration||"",acSplit+c[3].w/4,ty,c[3].w/2,5.7,"normal");
+        timeValue(single(r),c[4].x,ty,c[4].w/2,5.8);timeValue(0,singleSplit,ty,c[4].w/2,5.8);
+        timeValue(multi(r),c[5].x,ty,c[5].w,6.1);timeValue(isSim(r)?0:num(r.blockMin||r.flightMin),c[6].x,ty,c[6].w,6.1);
+        fit(r.captain||"",c[7].x+c[7].w/2,ty,c[7].w,4.1,"normal");
+        txt(ct(r.toDay),c[8].x+c[8].w/4,ty,5.8);txt(ct(r.toNight),toSplit+c[8].w/4,ty,5.8);txt(ct(r.ldgDay),c[9].x+c[9].w/4,ty,5.8);txt(ct(r.ldgNight),ldgSplit+c[9].w/4,ty,5.8);
+      }
+      for(let j=0;j<=3;j++)line(X,DATA_END+j*TH,X+TW,DATA_END+j*TH,.18);
+      const bands=[["TOTAL DA PÁGINA","Total this page",pageT],["TRANSPORTE DAS PÁGINAS ANTERIORES","Total from previous page",prevT],["TOTAIS GERAIS","Totals",allT]];
+      bands.forEach((b,j)=>{const yy=DATA_END+j*TH,ty=yy+5.9;arrowLabel(b[0],b[1],yy,c[4].x);
+        timeValue(b[2].single,c[4].x,ty,c[4].w/2,j===2?6.0:5.7,j===2?"bold":"normal");
+        timeValue(b[2].multi,c[5].x,ty,c[5].w,j===2?6.0:5.7,j===2?"bold":"normal");
+        timeValue(b[2].flight,c[6].x,ty,c[6].w,j===2?6.0:5.7,j===2?"bold":"normal");
+        txt(ct(b[2].toD),c[8].x+c[8].w/4,ty,j===2?6.0:5.7,j===2?"bold":"normal");txt(ct(b[2].toN),toSplit+c[8].w/4,ty,j===2?6.0:5.7,j===2?"bold":"normal");
+        txt(ct(b[2].ldgD),c[9].x+c[9].w/4,ty,j===2?6.0:5.7,j===2?"bold":"normal");txt(ct(b[2].ldgN),ldgSplit+c[9].w/4,ty,j===2?6.0:5.7,j===2?"bold":"normal");
+      });
     }
     function right(rs,prevT,pageT,allT){
-      const widths=[36,74,56,95],names=[["9","CONDIÇÕES OPERACIONAIS","Operational conditions time"],["10","FUNÇÕES COMO PILOTO","Pilot function time"],["11","SESSÕES EM DISPOSITIVOS DE TREINO ARTIFICIAIS","Synthetic training devices session"],["12","OBSERVAÇÕES E AVERBAMENTOS","Remarks and endorsements"]];
-      let x=X,c=[];widths.forEach((w,i)=>{c.push({x,w});headerTitle(...names[i],x,w);x+=w});
-      const hy=Y+9.7;box(X,Y,TW,HEAD+ROWS*RH+15.6,.3);c.forEach((q,i)=>{if(i)doc.line(q.x,Y,q.x,Y+HEAD+ROWS*RH+15.6);box(q.x,hy,q.w,HEAD-9.7)});
-      const groups=[[c[0],2],[c[1],4],[c[2],3]];groups.forEach(([q,n])=>{for(let i=1;i<n;i++)doc.line(q.x+q.w*i/n,hy,q.x+q.w*i/n,Y+HEAD+ROWS*RH+15.6)});
-      const labs=[[["NOITE","Night"],["IFR","IFR"]],[["PILOTO COMANDANTE","Pilot in command"],["COPILOTO","Copilot"],["DUPLO COMANDO","Dual"],["INSTRUTOR","Instructor"]],[["DATA / DATE",""],["TIPO","Type"],["DURAÇÃO TOTAL","Total session time"]]];
-      labs.forEach((arr,g)=>{const q=c[g],sw=q.w/arr.length;arr.forEach((a,i)=>{text(a[0],q.x+(i+.5)*sw,hy+4.2,2.55,"normal");sub(a[1],q.x+(i+.5)*sw,hy+7.2,2.15)})});
-      let y=Y+HEAD;for(let i=0;i<ROWS;i++,y+=RH){doc.line(X,y,X+TW,y);const r=rs[i];if(!r)continue;const put=(q,vals)=>{const sw=q.w/vals.length;vals.forEach((v,j)=>fit(v,q.x+(j+.5)*sw,y+3.75,sw,4.2,"bold"))};put(c[0],[tm(r.nightMin),tm(r.ifrMin)]);put(c[1],[tm(pic(r)),tm(sic(r)),tm(dual(r)),tm(instr(r))]);put(c[2],[isSim(r)?date(r.date):"",isSim(r)?(r.model||r.flight||"SIM"):"",isSim(r)?tm(r.simMin):""]);doc.setFontSize(3.7);doc.setFont("helvetica","normal");doc.setTextColor(...ink);doc.text(String(r.notes||""),c[3].x+2,y+3.72,{maxWidth:c[3].w-4})}
-      const cells=[{x:c[0].x,w:c[0].w/2,key:"night"},{x:c[0].x+c[0].w/2,w:c[0].w/2,key:"ifr"},{x:c[1].x,w:c[1].w/4,key:"pic"},{x:c[1].x+c[1].w/4,w:c[1].w/4,key:"sic"},{x:c[1].x+c[1].w/2,w:c[1].w/4,key:"dual"},{x:c[1].x+c[1].w*.75,w:c[1].w/4,key:"instr"},{x:c[2].x+c[2].w*2/3,w:c[2].w/3,key:"sim"}];sumBands(y,cells,pageT,prevT,allT);
-      const sy=y+2.1;doc.setFillColor(255,255,255);doc.rect(c[3].x+1,sy-1,c[3].w-2,13.8,"F");sub("Atesto por minha honra que todos os registos nesta caderneta são verdadeiros",c[3].x+c[3].w/2,sy+2.0,2.05);sub("I certify that the entries in this log are true",c[3].x+c[3].w/2,sy+4.3,2.05);doc.setDrawColor(30,30,30);doc.line(c[3].x+15,sy+9.2,c[3].x+c[3].w-5,sy+9.2);text("ASSINATURA DO PILOTO",c[3].x+c[3].w/2,sy+11.5,2.25);sub("Pilot's signature",c[3].x+c[3].w/2,sy+13.4,1.95);
+      const widths=[38,78,58,101],c=[];let x=X;widths.forEach(w=>{c.push({x,w});x+=w});
+      doubleFrame();box(X,Y,TW,TOTAL_END-Y,.18);
+      line(X,Y+H1,X+TW,Y+H1);line(X,Y+H1+H2,X+TW,Y+H1+H2);line(X,DATA_Y,X+TW,DATA_Y);
+      for(let i=1;i<c.length;i++)line(c[i].x,Y,c[i].x,TOTAL_END);
+      const subs=[];
+      [[c[0],2],[c[1],4],[c[2],3]].forEach(([q,n])=>{for(let i=1;i<n;i++){const sx=q.x+q.w*i/n;line(sx,Y+H1+H2,sx,DATA_END);subs.push(sx)}});
+      headerMain("9","CONDIÇÕES OPERACIONAIS","Operational conditions time",c[0].x,c[0].w);
+      headerMain("10","FUNÇÕES COMO PILOTO","Pilot function time",c[1].x,c[1].w);
+      headerMain("11","SESSÕES EM DISPOSITIVOS DE TREINO ARTIFICIAIS","Synthetic training devices session",c[2].x,c[2].w);
+      headerMain("12","OBSERVAÇÕES E AVERBAMENTOS","Remarks and endorsements",c[3].x,c[3].w);
+      const labs0=[["NOITE","Night"],["IFR","IFR"]],labs1=[["PILOTO COMANDANTE","Pilot in command"],["COPILOTO","Copilot"],["DUPLO COMANDO","Dual"],["INSTRUTOR","Instructor"]],labs2=[["DATA/DATE","(dd/mm/yy)"],["TIPO","Type"],["DURAÇÃO TOTAL DA SESSÃO","Total session time"]];
+      [labs0,labs1,labs2].forEach((labs,gi)=>{const q=c[gi],sw=q.w/labs.length;labs.forEach((a,i)=>headerSub(a[0],a[1],q.x+i*sw,sw))});
+      for(let i=0;i<=ROWS;i++)line(X,DATA_Y+i*RH,X+TW,DATA_Y+i*RH,.16);
+      const timeCells=[];
+      for(let i=0;i<2;i++)timeCells.push([c[0].x+i*c[0].w/2,c[0].w/2]);
+      for(let i=0;i<4;i++)timeCells.push([c[1].x+i*c[1].w/4,c[1].w/4]);
+      timeCells.push([c[2].x+c[2].w*2/3,c[2].w/3]);
+      timeCells.forEach(([sx,sw])=>dashedTimeAxis(sx+sw/2,DATA_Y,TOTAL_END));
+      let y=DATA_Y;
+      for(let i=0;i<ROWS;i++,y+=RH){const r=rs[i];if(!r)continue;const ty=y+4.35;
+        timeValue(r.nightMin,c[0].x,ty,c[0].w/2,6.0);timeValue(r.ifrMin,c[0].x+c[0].w/2,ty,c[0].w/2,6.0);
+        timeValue(pic(r),c[1].x,ty,c[1].w/4,6.0);timeValue(sic(r),c[1].x+c[1].w/4,ty,c[1].w/4,6.0);timeValue(dual(r),c[1].x+c[1].w/2,ty,c[1].w/4,6.0);timeValue(instr(r),c[1].x+c[1].w*.75,ty,c[1].w/4,6.0);
+        if(isSim(r)){fit(date(r.date),c[2].x+c[2].w/6,ty,c[2].w/3,5.4);fit(r.model||r.flight||"SIM",c[2].x+c[2].w/2,ty,c[2].w/3,5.4);timeValue(r.simMin,c[2].x+c[2].w*2/3,ty,c[2].w/3,6.0)}
+        const remark=cleanRemark(r);if(remark){doc.setFont("helvetica","normal");doc.setFontSize(4.0);doc.setTextColor(...ink);doc.text(remark,c[3].x+2,ty,{maxWidth:c[3].w-4})}
+      }
+      for(let j=0;j<=3;j++)line(X,DATA_END+j*TH,c[3].x,DATA_END+j*TH,.18);
+      const bands=[pageT,prevT,allT];
+      bands.forEach((b,j)=>{const yy=DATA_END+j*TH,ty=yy+5.9,style=j===2?"bold":"normal",fs=j===2?6.0:5.7;
+        timeValue(b.night,c[0].x,ty,c[0].w/2,fs,style);timeValue(b.ifr,c[0].x+c[0].w/2,ty,c[0].w/2,fs,style);
+        timeValue(b.pic,c[1].x,ty,c[1].w/4,fs,style);timeValue(b.sic,c[1].x+c[1].w/4,ty,c[1].w/4,fs,style);timeValue(b.dual,c[1].x+c[1].w/2,ty,c[1].w/4,fs,style);timeValue(b.instr,c[1].x+c[1].w*.75,ty,c[1].w/4,fs,style);
+        timeValue(b.sim,c[2].x+c[2].w*2/3,ty,c[2].w/3,fs,style);
+      });
+      const sy=DATA_END;txt("Atesto por minha honra que todos os registos nesta caderneta são verdadeiros",c[3].x+c[3].w/2,sy+7.2,3.6,"normal");italic("I certify that the entries in this log are true",c[3].x+c[3].w/2,sy+10.2,3.0);line(c[3].x+18,sy+20.0,c[3].x+c[3].w-8,sy+20.0,.18);txt("ASSINATURA DO PILOTO",c[3].x+c[3].w/2,sy+23.0,4.2,"normal");italic("Pilot's signature",c[3].x+c[3].w/2,sy+25.4,3.0);
     }
     intro();
     let carried=zero();const groups=Math.max(1,Math.ceil(data.length/ROWS));
