@@ -104,3 +104,11 @@ body{padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-righ
 #rosterMonthlyView .roster-day-events{gap:6px!important}
 #rosterMonthlyView .roster-day{min-height:170px!important}
 @media(max-width:1180px){#rosterMonthlyView .roster-flight-chip{column-gap:5px!important;padding:6px!important}#rosterMonthlyView .roster-flight-chip b{font-size:.69rem!important}#rosterMonthlyView .roster-flight-chip>span{font-size:.56rem!important}#rosterMonthlyView .roster-day{min-height:158px!important}}
+
+/* Roster compact flight typography · v18.40 */
+#rosterMonthlyView .roster-flight-chip{column-gap:5px!important;row-gap:2px!important;padding:6px 6px!important;min-height:40px!important}
+#rosterMonthlyView .roster-flight-chip b{font-size:.64rem!important;line-height:1!important;letter-spacing:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#rosterMonthlyView .roster-flight-chip time{font-size:.49rem!important;line-height:1!important}
+#rosterMonthlyView .roster-flight-chip>span{font-size:.51rem!important;line-height:1!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#rosterMonthlyView .roster-flight-chip small{font-size:.49rem!important;line-height:1!important}
+#rosterMonthlyView .roster-day-events{gap:5px!important}
