@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const KEY = "flight-intelligence.roster.v1";
+  const KEY = "flight-intelligence.roster.v2";
   const listeners = new Set();
   const text = (value, max = 160) => String(value ?? "").replace(/[<>]/g, "").trim().slice(0, max);
   const minutes = value => Math.max(0, Math.round(Number(value) || 0));
@@ -42,7 +42,7 @@
         return saved.items.map((item, index) => normalize(item, `roster-${index + 1}`)).filter(item => item.date);
       }
     } catch (_) {}
-    return [];
+    const seed=[["2026-09-14","O_TX","","","","rest"],["2026-09-15","O_TX","","","","rest"],["2026-09-16","O_TX","","","","rest"],["2026-09-17","KCC-FLD","","","","duty"],["2026-09-18","KCC-FLD","","","","duty"],["2026-09-19","O_M","","","","rest"],["2026-09-20","O_M","","","","rest"],["2026-09-21","O_TX","","","","rest"],["2026-09-22","O_TX","","","","rest"],["2026-09-23","O_TX","","","","rest"],["2026-09-24","EW6810","PMI","BSL","06:10","08:00"],["2026-09-24","EW6811","BSL","PMI","08:50","10:40"],["2026-09-24","EW6806","PMI","FMO","11:45","14:15"],["2026-09-25","EW6823","FMO","PMI","03:00","05:20"],["2026-09-25","EW6818","PMI","SCN","06:05","08:10"],["2026-09-25","EW6819","SCN","PMI","09:05","11:00"],["2026-09-26","STBY_S3","PMI","PMI","02:00","14:00","standby"],["2026-09-27","STBY_S3","PMI","PMI","02:00","14:00","standby"],["2026-09-28","EW6818","PMI","SCN","05:55","08:00"],["2026-09-28","EW6819","SCN","PMI","08:40","10:35"],["2026-09-28","EW6806","PMI","FMO","11:40","14:10"],["2026-09-29","EW6823","FMO","PMI","03:00","05:20"],["2026-09-29","EW6820","PMI","SZG","06:05","08:10"],["2026-09-29","EW6821","SZG","PMI","08:55","11:00"],["2026-09-30","O_S","","","","rest"]];return seed.map((x,i)=>normalize({date:x[0],flight:x[1],dep:x[2],arr:x[3],off:x[4],on:x[5],type:x[6]||((x[2]||x[3])?"flight":"rest"),notes:"NetLine/Crew roster · 14–30 Sep 2026",source:"Roster 14 a 30set.pdf"},`seed-${i+1}`));
   }
 
   let items = load();
