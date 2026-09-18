@@ -140,3 +140,9 @@ body{padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-righ
 
 /* Day Agenda flight number accent · v18.44 */
 .agenda-flight-head strong{color:var(--cyan)!important;text-shadow:0 0 14px rgba(93,230,255,.12)!important}
+
+/* Roster five KPI cards · v18.45 */
+#rosterKpis.roster-kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#rosterKpis article:nth-child(4)>span{color:var(--red)!important;border-color:rgba(255,91,112,.35)!important;background:rgba(255,91,112,.07)!important}
+@media(max-width:1100px){#rosterKpis.roster-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:680px){#rosterKpis.roster-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
