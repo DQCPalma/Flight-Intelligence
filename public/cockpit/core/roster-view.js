@@ -11,9 +11,9 @@
   const language = () => window.FI_I18N?.get?.() || "en";
   const locale = () => window.FI_I18N?.locale?.() || "en-GB";
   const copy = {
-    en: { calendar:"Operational calendar",duties:"Duty days",sectors:"Flight sectors",sim:"Simulator",time:"Scheduled time",dayAgenda:"DAY AGENDA",noDuty:"No duties scheduled.",logged:"Logged",scheduled:"Scheduled",attention:"Past · not logged",session:"Simulator session",flight:"Flight",open:"Open logbook entry",records:"items",oneRecord:"item",today:"Today",monthly:"Monthly",daily:"Daily",rest:"Rest day",standby:"Standby",training:"Training",duty:"Duty",leave:"Leave",allDay:"All day" },
-    pt: { calendar:"Calendário operacional",duties:"Dias de serviço",sectors:"Setores de voo",sim:"Simulador",time:"Tempo planeado",dayAgenda:"AGENDA DO DIA",noDuty:"Não existem serviços planeados.",logged:"No logbook",scheduled:"Planeado",attention:"Passado · não registado",session:"Sessão de simulador",flight:"Voo",open:"Abrir registo do logbook",records:"itens",oneRecord:"item",today:"Hoje",monthly:"Mensal",daily:"Diário",rest:"Folga",standby:"Reserva",training:"Formação",duty:"Serviço",leave:"Férias",allDay:"Dia inteiro" },
-    es: { calendar:"Calendario operacional",duties:"Días de servicio",sectors:"Sectores de vuelo",sim:"Simulador",time:"Tiempo programado",dayAgenda:"AGENDA DEL DÍA",noDuty:"No hay servicios programados.",logged:"En el logbook",scheduled:"Programado",attention:"Pasado · no registrado",session:"Sesión de simulador",flight:"Vuelo",open:"Abrir registro del logbook",records:"elementos",oneRecord:"elemento",today:"Hoy",monthly:"Mensual",daily:"Diario",rest:"Día libre",standby:"Reserva",training:"Formación",duty:"Servicio",leave:"Vacaciones",allDay:"Todo el día" }
+    en: { calendar:"Operational calendar",duties:"Duty days",sectors:"Flight sectors",sim:"Simulator",time:"Scheduled time",sickDays:"Sick days",dayAgenda:"DAY AGENDA",noDuty:"No duties scheduled.",logged:"Logged",scheduled:"Scheduled",attention:"Past · not logged",session:"Simulator session",flight:"Flight",open:"Open logbook entry",records:"items",oneRecord:"item",today:"Today",monthly:"Monthly",daily:"Daily",rest:"Rest day",standby:"Standby",training:"Training",duty:"Duty",leave:"Leave",allDay:"All day" },
+    pt: { calendar:"Calendário operacional",duties:"Dias de serviço",sectors:"Setores de voo",sim:"Simulador",time:"Tempo planeado",sickDays:"Dias de baixa",dayAgenda:"AGENDA DO DIA",noDuty:"Não existem serviços planeados.",logged:"No logbook",scheduled:"Planeado",attention:"Passado · não registado",session:"Sessão de simulador",flight:"Voo",open:"Abrir registo do logbook",records:"itens",oneRecord:"item",today:"Hoje",monthly:"Mensal",daily:"Diário",rest:"Folga",standby:"Reserva",training:"Formação",duty:"Serviço",leave:"Férias",allDay:"Dia inteiro" },
+    es: { calendar:"Calendario operacional",duties:"Días de servicio",sectors:"Sectores de vuelo",sim:"Simulador",time:"Tiempo programado",sickDays:"Días de baja",dayAgenda:"AGENDA DEL DÍA",noDuty:"No hay servicios programados.",logged:"En el logbook",scheduled:"Programado",attention:"Pasado · no registrado",session:"Sesión de simulador",flight:"Vuelo",open:"Abrir registro del logbook",records:"elementos",oneRecord:"elemento",today:"Hoy",monthly:"Mensual",daily:"Diario",rest:"Día libre",standby:"Reserva",training:"Formación",duty:"Servicio",leave:"Vacaciones",allDay:"Todo el día" }
   };
   const t = key => (copy[language()] || copy.en)[key] || key;
 
@@ -200,9 +200,11 @@
     const rows = items.filter(item => monthKey(item.date) === visibleMonth);
     const flights = rows.filter(item => itemType(item) === "flight");
     const sims = rows.filter(item => itemType(item) === "simulator");
-    const dutyDays = new Set(rows.filter(item => itemType(item) !== "rest").map(item => item.date)).size;
+    const sickRows = rows.filter(item => status(item).key === "sick");
+    const sickDays = new Set(sickRows.map(item => item.date)).size;
+    const dutyDays = new Set(rows.filter(item => itemType(item) !== "rest" && status(item).key !== "sick").map(item => item.date)).size;
     const total = rows.reduce((sum, item) => sum + (item.blockMin || item.simMin || item.durationMin || 0), 0);
-    const cards = [["▦",t("duties"),dutyDays],["✈",t("sectors"),flights.length],["S",t("sim"),sims.length],["◷",t("time"),minutesLabel(total)]];
+    const cards = [["▦",t("duties"),dutyDays],["✈",t("sectors"),flights.length],["S",t("sim"),sims.length],["✚",t("sickDays"),sickDays],["◷",t("time"),minutesLabel(total)]];
     $("rosterKpis").innerHTML = cards.map(card => `<article><span>${card[0]}</span><div><small>${esc(card[1])}</small><strong>${card[2]}</strong></div></article>`).join("");
     const title = new Intl.DateTimeFormat(locale(), { month:"long", year:"numeric" }).format(new Date(`${visibleMonth}-01T12:00:00Z`));
     $("rosterMonthTitle").textContent = title.charAt(0).toUpperCase() + title.slice(1);
@@ -213,12 +215,12 @@
     const daily = viewMode === "daily";
     $("rosterMonthlyView").hidden = daily;
     $("rosterDailyView").hidden = !daily;
-    $("rosterMonthlyButton").classList.toggle("active", !daily);
-    $("rosterDailyButton").classList.toggle("active", daily);
-    $("rosterMonthlyButton").setAttribute("aria-pressed", String(!daily));
-    $("rosterDailyButton").setAttribute("aria-pressed", String(daily));
-    $("rosterMonthlyButton").textContent = t("monthly");
-    $("rosterDailyButton").textContent = t("daily");
+    if ($("rosterMonthlyButton")) $("rosterMonthlyButton").classList.toggle("active", !daily);
+    if ($("rosterDailyButton")) $("rosterDailyButton").classList.toggle("active", daily);
+    if ($("rosterMonthlyButton")) $("rosterMonthlyButton").setAttribute("aria-pressed", String(!daily));
+    if ($("rosterDailyButton")) $("rosterDailyButton").setAttribute("aria-pressed", String(daily));
+    if ($("rosterMonthlyButton")) $("rosterMonthlyButton").textContent = t("monthly");
+    if ($("rosterDailyButton")) $("rosterDailyButton").textContent = t("daily");
   }
   function setViewMode(mode) {
     viewMode = mode === "daily" ? "daily" : "monthly";
@@ -269,8 +271,8 @@
     $("rosterPrevMonth").addEventListener("click", () => changeMonth(-1));
     $("rosterNextMonth").addEventListener("click", () => changeMonth(1));
     $("rosterTodayButton").addEventListener("click", () => { visibleMonth = today().slice(0, 7); selectedDate = today(); render(); if (viewMode === "daily") requestAnimationFrame(() => selectDailyDate(selectedDate, true)); });
-    $("rosterMonthlyButton").addEventListener("click", () => setViewMode("monthly"));
-    $("rosterDailyButton").addEventListener("click", () => setViewMode("daily"));
+    $("rosterMonthlyButton")?.addEventListener("click", () => setViewMode("monthly"));
+    $("rosterDailyButton")?.addEventListener("click", () => setViewMode("daily"));
     $("rosterDailyFeed").addEventListener("scroll", syncDailySelection, { passive:true });
     window.FI_ROSTER_STORE?.subscribe(render);
     window.FI_STORE?.subscribe(render);
