@@ -97,8 +97,8 @@
         const state = status(item), type = itemType(item);
         if (type === "flight") {
           const route = `${item.dep || "—"}–${item.arr || "—"}`;
-          const time = item.off || item.on ? `${item.off || "—"}–${item.on || "—"}` : "—";
-          return `<span class="roster-chip roster-flight-chip ${state.key}"><b>${esc(item.flight || t("flight"))}</b><span>${esc(route)}</span><small>${esc(time)}</small></span>`;
+          const off = item.off || "—", on = item.on || "—";
+          return `<span class="roster-chip roster-flight-chip ${state.key}"><b>${esc(item.flight || t("flight"))}</b><time>${esc(off)}</time><span>${esc(route)}</span><small>${esc(on)}</small></span>`;
         }
         const code = item.flight || item.title || state.label;
         const time = item.off || item.on ? `${item.off || "—"}–${item.on || "—"}` : "";
