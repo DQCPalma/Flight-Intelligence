@@ -137,3 +137,6 @@ body{padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-righ
 #rosterMonthlyView .roster-standby-chip b{grid-area:code!important;font-size:.56rem!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
 #rosterMonthlyView .roster-standby-chip time{grid-area:start!important;font-size:.44rem!important;line-height:1!important;color:var(--soft)!important;font-weight:700!important;white-space:nowrap!important}
 #rosterMonthlyView .roster-standby-chip small{grid-area:end!important;font-size:.44rem!important;line-height:1!important;color:var(--soft)!important;font-weight:700!important;white-space:nowrap!important}
+
+/* Day Agenda flight number accent · v18.44 */
+.agenda-flight-head strong{color:var(--cyan)!important;text-shadow:0 0 14px rgba(93,230,255,.12)!important}
