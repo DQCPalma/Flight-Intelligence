@@ -101,6 +101,7 @@
           return `<span class="roster-chip roster-flight-chip ${state.key}"><b>${esc(item.flight || t("flight"))}</b><time>${esc(off)}</time><span>${esc(route)}</span><small>${esc(on)}</small></span>`;
         }
         const code = item.flight || item.title || state.label;
+        if (type === "standby") return `<span class="roster-chip roster-standby-chip ${state.key}"><b>${esc(code)}</b><time>${esc(item.off || "—")}</time><small>${esc(item.on || "—")}</small></span>`;
         const time = item.off || item.on ? `${item.off || "—"}–${item.on || "—"}` : "";
         return `<span class="roster-chip ${state.key}"><b>${esc(code)}</b><small>${esc(time || "—")}</small></span>`;
       }).join("");
