@@ -119,3 +119,15 @@ body{padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-righ
 #rosterMonthlyView .roster-flight-chip time{font-size:.44rem!important}
 #rosterMonthlyView .roster-flight-chip>span{font-size:.46rem!important}
 #rosterMonthlyView .roster-flight-chip small{font-size:.44rem!important}
+
+/* Day agenda airport layout + full standby code · v18.42 */
+#rosterMonthlyView .roster-chip.standby{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:5px!important;align-items:center!important;padding:6px!important}
+#rosterMonthlyView .roster-chip.standby b{font-size:.56rem!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+#rosterMonthlyView .roster-chip.standby small{font-size:.44rem!important;white-space:nowrap!important}
+.roster-agenda-item.agenda-flight-card{min-height:118px!important;padding:13px 12px!important;align-items:start!important}
+.agenda-flight-card .roster-event-main{min-width:0;width:100%}
+.agenda-flight-head{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:10px!important;margin-bottom:9px!important}
+.agenda-flight-head strong{font-size:.92rem!important;font-weight:850!important;letter-spacing:.015em!important;color:var(--text)!important}
+.agenda-flight-head span{font-size:.64rem!important;color:var(--soft)!important;font-weight:700!important}
+.agenda-airports{display:grid!important;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) auto!important;gap:5px!important;align-items:start!important;margin-bottom:8px!important}
+.agenda-airports>div{min-width:0!important}.agenda-airports b{display:block!important;font-size:.76rem!important;line-height:1.1!important;color:var(--text)!important}.agenda-airports small{display:block!important;margin-top:3px!important;font-size:.55rem!important;line-height:1.15!important;color:var(--muted)!important;white-space:normal!important}.agenda-airports i{font-style:normal!important;font-size:.9rem!important;color:var(--cyan)!important;text-align:center!important;padding-top:1px!important}.agenda-airports time{font-size:.64rem!important;font-weight:700!important;color:var(--soft)!important;white-space:nowrap!important;padding-top:1px!important}.agenda-flight-card .roster-event-main>p{font-size:.55rem!important;margin:2px 0 4px!important}.agenda-flight-card .agenda-meta{font-size:.52rem!important}
