@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const KEY = "flight-intelligence.logbook.v2";
+  const KEY = "flight-intelligence.logbook.v3";
   const listeners = new Set();
   const original = window.LOGBOOK_DATA || { meta: {}, records: [] };
   const clone = value => JSON.parse(JSON.stringify(value));
@@ -46,13 +46,13 @@
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY));
-      if (saved?.version === 2 && Array.isArray(saved.records)) return derived(saved.records.map((r, i) => normalize(r, i + 1)));
+      if (saved?.version === 3 && Array.isArray(saved.records)) return derived(saved.records.map((r, i) => normalize(r, i + 1)));
     } catch (_) {}
     return derived((original.records || []).map((r, i) => normalize(r, i + 1)));
   }
   let state = load();
   function persist() {
-    localStorage.setItem(KEY, JSON.stringify({ version: 2, records: state.records }));
+    localStorage.setItem(KEY, JSON.stringify({ version: 3, records: state.records }));
     window.LOGBOOK_DATA = state;
     listeners.forEach(fn => fn(state));
   }
