@@ -1,7 +1,7 @@
 (function(){
   "use strict";
-  const KEY="flight-intelligence.pilot-profile.v1",$=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const defaults={name:"Diogo Palma",role:"First Officer",airline:"Eurowings Europe",base:"PMI",fleet:"A320 Family",authority:"EASA",licence:"CPL(A) / ATPL theory",medical:"Class 1",nationality:"Portuguese",dob:"",careerStarted:"",cityCountry:"",address:"",licenceNumber:"",email:"",phone:"",employeeId:"",notes:""};
+  const KEY="flight-intelligence.pilot-profile.v2",$=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const defaults={name:"Diogo Palma",role:"First Officer",airline:"Eurowings Europe",base:"PMI",fleet:"A320 Family",authority:"EASA",licence:"CPL(A) / ATPL theory",medical:"Class 1",nationality:"Portuguese",dob:"11/07/1985",careerStarted:"Eurowings",cityCountry:"Lisbon, Portugal",address:"Rua de Sao Bernardo 14. bloco 2, 2E",licenceNumber:"AT.FCL.53846",email:"diogocpalma@gmail.com",phone:"",employeeId:"720564",notes:""};
   function load(){try{return{...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(_){return{...defaults}}}
   let profile=load(),editing=false;
   const hm=n=>`${String(Math.floor((n||0)/60)).padStart(2,"0")}:${String((n||0)%60).padStart(2,"0")}`;
