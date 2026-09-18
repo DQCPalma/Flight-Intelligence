@@ -122,8 +122,9 @@
   }
 
   function activityCard(item, extraClass = "") {
-    const detail = activityDetails(item), clickable = item.origin === "logbook";
-    return `<article class="roster-agenda-item ${detail.state.key} ${extraClass}${clickable ? " clickable" : ""}" ${clickable ? `data-logbook-id="${item.loggedId}" tabindex="0" role="button" aria-label="${esc(t("open"))}"` : ""}><span class="roster-event-icon">${detail.icon}</span><div class="roster-event-main"><div><strong>${esc(detail.title)}</strong><span>${esc(detail.code)}</span></div><p>${esc(detail.time)}</p><small>${esc(detail.meta)}</small></div>${clickable ? `<span class="roster-open" title="${esc(t("open"))}">↗</span>` : ""}</article>`;
+    const detail = activityDetails(item), clickable = item.origin === "logbook", flight = detail.type === "flight";
+    const flightBody = flight ? `<div class="agenda-flight-head"><strong>${esc(detail.code)}</strong><span>${esc(item.off || "—")}</span></div><div class="agenda-airports"><div><b>${esc(item.dep || "—")}</b><small>${esc(displayAirport(item.dep).replace(/^.*? · /, ""))}</small></div><i>→</i><div><b>${esc(item.arr || "—")}</b><small>${esc(displayAirport(item.arr).replace(/^.*? · /, ""))}</small></div><time>${esc(item.on || "—")}</time></div><p>${esc(detail.time)}</p><small class="agenda-meta">${esc(detail.meta)}</small>` : `<div><strong>${esc(detail.title)}</strong><span>${esc(detail.code)}</span></div><p>${esc(detail.time)}</p><small>${esc(detail.meta)}</small>`;
+    return `<article class="roster-agenda-item ${detail.state.key} ${flight ? "agenda-flight-card " : ""}${extraClass}${clickable ? " clickable" : ""}" ${clickable ? `data-logbook-id="${item.loggedId}" tabindex="0" role="button" aria-label="${esc(t("open"))}"` : ""}><span class="roster-event-icon">${detail.icon}</span><div class="roster-event-main">${flightBody}</div>${clickable ? `<span class="roster-open" title="${esc(t("open"))}">↗</span>` : ""}</article>`;
   }
   function bindFlightCards(root = document) {
     root.querySelectorAll("[data-logbook-id]").forEach(card => {
