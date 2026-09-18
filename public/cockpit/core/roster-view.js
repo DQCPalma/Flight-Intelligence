@@ -43,7 +43,7 @@
 
   function status(item) {
     const type = itemType(item);
-    if (["rest", "standby", "training", "leave", "duty"].includes(type)) return { key:type, label:t(type) };
+    if (/^(KCC|SIC)/i.test(String(item.flight || item.title || ""))) return { key:"sick", label:"Sick" };\n    if (["rest", "standby", "training", "leave", "duty"].includes(type)) return { key:type, label:t(type) };
     if (item.origin === "logbook") return { key:"logged", label:t("logged") };
     if (item.date < today()) return { key:"attention", label:t("attention") };
     return { key:type === "simulator" ? "simulator" : "scheduled", label:type === "simulator" ? t("session") : t("scheduled") };
@@ -71,6 +71,18 @@
     }).join("");
   }
 
+  function renderMonthStrip(items) {
+    const strip = $("rosterMonthStrip");
+    if (!strip) return;
+    strip.innerHTML = daysInMonth().map(date => {
+      const rows = items.filter(item => item.date === date);
+      const keys = [...new Set(rows.map(item => status(item).key))];
+      const weekday = dateLabel(date, { weekday:"short" });
+      return `<button type="button" class="roster-strip-day${date === selectedDate ? " selected" : ""}${date === today() ? " today" : ""}" data-strip-date="${date}"><small>${esc(weekday)}</small><strong>${Number(date.slice(-2))}</strong><span>${keys.map(key => `<i class="${key}"></i>`).join("")}</span></button>`;
+    }).join("");
+    strip.querySelectorAll("[data-strip-date]").forEach(button => button.addEventListener("click", () => { selectedDate = button.dataset.stripDate; render(); }));
+  }
+
   function renderCalendar(items) {
     const [year, month] = visibleMonth.split("-").map(Number);
     const first = new Date(Date.UTC(year, month - 1, 1));
@@ -80,12 +92,18 @@
     for (const date of daysInMonth()) {
       const day = Number(date.slice(-2));
       const dayItems = items.filter(item => item.date === date);
-      const chips = dayItems.slice(0, 3).map(item => {
+      const chips = dayItems.slice(0, 4).map(item => {
         const state = status(item), type = itemType(item);
-        const label = type === "flight" ? `${item.flight} ${displayAirport(item.dep)}–${displayAirport(item.arr)}` : (item.flight || state.label);
-        return `<span class="roster-chip ${state.key}"><b>${esc(label)}</b><small>${esc(item.off || "—")}</small></span>`;
+        if (type === "flight") {
+          const route = `${item.dep || "—"}–${item.arr || "—"}`;
+          const time = item.off || item.on ? `${item.off || "—"}–${item.on || "—"}` : "—";
+          return `<span class="roster-chip roster-flight-chip ${state.key}"><b>${esc(item.flight || t("flight"))}</b><span>${esc(route)}</span><small>${esc(time)}</small></span>`;
+        }
+        const code = item.flight || item.title || state.label;
+        const time = item.off || item.on ? `${item.off || "—"}–${item.on || "—"}` : "";
+        return `<span class="roster-chip ${state.key}"><b>${esc(code)}</b><small>${esc(time || "—")}</small></span>`;
       }).join("");
-      const more = dayItems.length > 3 ? `<small class="roster-more">+${dayItems.length - 3}</small>` : "";
+      const more = dayItems.length > 4 ? `<small class="roster-more">+${dayItems.length - 4}</small>` : "";
       cells.push(`<button class="roster-day${date === selectedDate ? " selected" : ""}${date === today() ? " today" : ""}${dayItems.length ? " has-duty" : ""}" type="button" data-roster-date="${date}" aria-label="${esc(dateLabel(date))}, ${dayItems.length} ${t(dayItems.length === 1 ? "oneRecord" : "records")}"><span class="roster-day-number">${day}</span><div class="roster-day-events">${chips}${more}</div></button>`);
     }
     $("rosterCalendar").innerHTML = cells.join("");
