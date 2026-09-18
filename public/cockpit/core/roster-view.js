@@ -43,7 +43,8 @@
 
   function status(item) {
     const type = itemType(item);
-    if (/^(KCC|SIC)/i.test(String(item.flight || item.title || ""))) return { key:"sick", label:"Sick" };\n    if (["rest", "standby", "training", "leave", "duty"].includes(type)) return { key:type, label:t(type) };
+    if (/^(KCC|SIC)/i.test(String(item.flight || item.title || ""))) return { key:"sick", label:"Sick" };
+    if (["rest", "standby", "training", "leave", "duty"].includes(type)) return { key:type, label:t(type) };
     if (item.origin === "logbook") return { key:"logged", label:t("logged") };
     if (item.date < today()) return { key:"attention", label:t("attention") };
     return { key:type === "simulator" ? "simulator" : "scheduled", label:type === "simulator" ? t("session") : t("scheduled") };
@@ -228,6 +229,7 @@
     chooseDate(items);
     renderWeekdays();
     renderKpis(items);
+    renderMonthStrip(items);
     renderCalendar(items);
     renderAgenda(items);
     renderDailyRail(items);
