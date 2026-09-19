@@ -162,3 +162,27 @@ body{padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-righ
 .roster-legend i.vacation{background:var(--lime)!important}
 .roster-legend i.leave{background:var(--soft)!important}
 .roster-legend i.duty{background:var(--cyan)!important}
+
+/* Complete Eurowings NetLine code semantics · v19.04 */
+.roster-chip.parental,.roster-agenda-item.parental{border-left-color:#64d6ff!important;background:rgba(100,214,255,.075)!important}
+.roster-chip.nursing,.roster-agenda-item.nursing{border-left-color:#60e3c0!important;background:rgba(96,227,192,.07)!important}
+.roster-chip.medical,.roster-agenda-item.medical{border-left-color:#ff94b8!important;background:rgba(255,148,184,.07)!important}
+.roster-chip.office,.roster-agenda-item.office{border-left-color:#7f9cff!important;background:rgba(127,156,255,.065)!important}
+.roster-chip.logistics,.roster-agenda-item.logistics{border-left-color:#a4b1c0!important;background:rgba(164,177,192,.055)!important}
+.roster-agenda-item.parental .roster-event-icon{color:#64d6ff!important;background:rgba(100,214,255,.12)!important}
+.roster-agenda-item.nursing .roster-event-icon{color:#60e3c0!important;background:rgba(96,227,192,.12)!important}
+.roster-agenda-item.medical .roster-event-icon{color:#ff94b8!important;background:rgba(255,148,184,.12)!important}
+.roster-agenda-item.office .roster-event-icon{color:#7f9cff!important;background:rgba(127,156,255,.12)!important}
+.roster-strip-day i.parental{background:#64d6ff!important}
+.roster-strip-day i.nursing{background:#60e3c0!important}
+.roster-strip-day i.medical{background:#ff94b8!important}
+.roster-strip-day i.office{background:#7f9cff!important}
+.roster-strip-day i.logistics{background:#a4b1c0!important}
+.roster-legend{align-items:center}
+.roster-legend span{flex-wrap:wrap}
+.roster-legend em{font-style:normal;color:var(--muted);font-size:.58rem}
+.roster-legend i.parental{background:#64d6ff!important}
+.roster-legend i.nursing{background:#60e3c0!important}
+.roster-legend i.medical{background:#ff94b8!important}
+.roster-legend i.office{background:#7f9cff!important}
+.roster-legend i.logistics{background:#a4b1c0!important}
