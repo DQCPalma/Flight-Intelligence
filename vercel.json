@@ -1,15 +1,4 @@
 {
-  "framework": null,
-  "buildCommand": "rm -rf vercel-static && mkdir -p vercel-static && cp -R public/. vercel-static/",
-  "outputDirectory": "vercel-static",
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/cockpit/index.html"
-    },
-    {
-      "source": "/cockpit",
-      "destination": "/cockpit/index.html"
-    }
-  ]
+  "framework": "nextjs",
+  "buildCommand": "pnpm exec next build"
 }
