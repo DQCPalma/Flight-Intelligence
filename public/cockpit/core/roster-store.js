@@ -70,6 +70,25 @@
     items = next; persist(); return true;
   }
 
+  function repairKnownAugustNetLine() {
+    const sameRoster = items.some(item => item.date === "2026-08-04" && item.flight === "STBY_S1")
+      && items.some(item => item.date === "2026-08-31" && item.flight === "KCC-FLD");
+    if (!sameRoster) return;
+    const rows = [
+      ["2026-08-05","O_TX","rest"],["2026-08-06","O_TX","rest"],["2026-08-07","O_TX","rest"],
+      ["2026-08-08","O_M R","rest"],["2026-08-09","O_M R","rest"],
+      ["2026-08-10","EZ","leave"],["2026-08-11","EZ","leave"],["2026-08-12","EZ","leave"],["2026-08-13","EZ","leave"],["2026-08-14","EZ","leave"],["2026-08-15","EZ","leave"],["2026-08-16","EZ","leave"],
+      ["2026-08-17","O_V R","rest"],
+      ["2026-08-18","U R","leave"],["2026-08-19","U R","leave"],["2026-08-20","U R","leave"],["2026-08-21","U R","leave"],["2026-08-22","U R","leave"],["2026-08-23","U R","leave"],["2026-08-24","U R","leave"],["2026-08-25","U R","leave"],["2026-08-26","U R","leave"],["2026-08-27","U R","leave"],["2026-08-28","U R","leave"],["2026-08-29","U R","leave"],
+      ["2026-08-30","O_V R","rest"],["2026-08-31","KCC-FLD","duty"]
+    ];
+    importMany(rows.map(([date,flight,type]) => ({
+      date, flight, type, role:"PM", airline:"Eurowings Europe",
+      notes:"NetLine/Crew all-day code preserved from August 2026 roster.",
+      verified:"Roster repair · Aug 2026 NetLine/Crew"
+    })));
+  }
+
   function migrateLegacyImports() {
     const legacy = (window.FI_STORE?.getState()?.records || []).filter(record => /^Roster import\b/i.test(record.verified || ""));
     if (!legacy.length) return;
@@ -83,5 +102,6 @@
     remove,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }
   };
+  repairKnownAugustNetLine();
   migrateLegacyImports();
 })();
