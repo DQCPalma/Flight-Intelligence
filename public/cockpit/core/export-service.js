@@ -2,7 +2,7 @@
   "use strict";
   const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const hm=value=>{const n=Math.max(0,Math.round(Number(value)||0));return `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`},dmy=iso=>iso?iso.split("-").reverse().join("/"):"";
-  // Flight Intelligence v18.55 · corrected PilotLog numbering and larger EASA typography
+  // Flight Intelligence v18.56 · larger EASA typography and wrapped PilotLog headers
   const templates=[{id:"easa",name:"EASA flight crew logbook",active:true,description:"FCL.050-aligned columns, page totals and signature area."},{id:"professional",name:"Flight Intelligence Professional",active:true,description:"Modern compact landscape report."},{id:"faa",name:"FAA",description:"Adapter prepared for a later release."},{id:"caa-uk",name:"CAA UK",description:"Adapter prepared for a later release."},{id:"casa",name:"CASA",description:"Adapter prepared for a later release."},{id:"transport-canada",name:"Transport Canada",description:"Adapter prepared for a later release."}];
   const columns=[["Date",r=>dmy(r.date)],["Flight / Callsign",r=>r.flight],["Departure",r=>r.dep],["Off blocks",r=>r.off],["Arrival",r=>r.arr],["On blocks",r=>r.on],["Aircraft type",r=>r.model],["Registration",r=>r.registration],["Airline",r=>r.airline],["Commander",r=>r.captain],["Role",r=>r.role],["Block time",r=>hm(r.blockMin)],["Flight time",r=>hm(r.flightMin)],["Night",r=>hm(r.nightMin)],["IFR",r=>hm(r.ifrMin)],["SIC",r=>hm(r.sicMin)],["Simulator",r=>hm(r.simMin)],["TO Day",r=>r.toDay],["TO Night",r=>r.toNight],["LDG Day",r=>r.ldgDay],["LDG Night",r=>r.ldgNight],["Notes",r=>r.notes],["Source / verification",r=>r.verified]];
   function rows(){return window.FI_APP?.filteredRecords?.()||window.FI_STORE.getState().records}
@@ -16,7 +16,7 @@
   function easaPdf(){
     if(!window.jspdf?.jsPDF)throw new Error("PDF engine unavailable");
     const data=rows(),p=pilot(),doc=new jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
-    const W=297,H=210,X=11,Y=6.2,TW=275,H1=7.5,H2=8.2,H3=8.4,HEAD=H1+H2+H3,ROWS=20,RH=6.55,TH=9.35;
+    const W=297,H=210,X=11,Y=6.2,TW=275,H1=7.8,H2=10.1,H3=8.8,HEAD=H1+H2+H3,ROWS=20,RH=6.55,TH=9.35;
     const DATA_Y=Y+HEAD,DATA_END=DATA_Y+ROWS*RH,TOTAL_END=DATA_END+TH*3;
     const ink=[8,8,8],muted=[40,40,40];
     const num=v=>Math.max(0,Number(v)||0),ct=v=>num(v)?String(Math.round(num(v))):"",date=v=>v?String(v).split("-").reverse().join("-"):"";
@@ -34,14 +34,23 @@
     function line(x1,y1,x2,y2,lw=.18,dash=false){dash?dashed(lw):solid(lw);doc.line(x1,y1,x2,y2);solid()}
     function box(x,y,w,h,lw=.18){solid(lw);doc.rect(x,y,w,h)}
     function txt(v,x,y,size=5,style="normal",align="center",mw){doc.setTextColor(...ink);doc.setFont("helvetica",style);doc.setFontSize(size);doc.text(String(v??""),x,y,{align,maxWidth:mw})}
-    function fit(v,x,y,w,size=5.6,style="normal"){let z=size;doc.setFont("helvetica",style);doc.setFontSize(z);while(z>3.1&&doc.getTextWidth(String(v??""))>w-1.4){z-=.15;doc.setFontSize(z)}txt(v,x,y,z,style,"center",w-1)}
+    function fit(v,x,y,w,size=5.6,style="normal"){let z=size;doc.setFont("helvetica",style);doc.setFontSize(z);while(z>3.45&&doc.getTextWidth(String(v??""))>w-1.4){z-=.15;doc.setFontSize(z)}txt(v,x,y,z,style,"center",w-1)}
     function italic(v,x,y,size=3.2,align="center",mw){txt(v,x,y,size,"italic",align,mw)}
     function timeParts(v){const n=num(v);return n?[String(Math.floor(n/60)),String(n%60).padStart(2,"0")]:["",""]}
-    function timeValue(v,x,y,w,size=6.0,style="normal"){const [h,m]=timeParts(v);if(!h&&!m)return;txt(h,x+w/2-.7,y,size,style,"right");txt(m,x+w/2+.7,y,size,style,"left")}
+    function timeValue(v,x,y,w,size=6.6,style="normal"){const [h,m]=timeParts(v);if(!h&&!m)return;txt(h,x+w/2-.7,y,size,style,"right");txt(m,x+w/2+.7,y,size,style,"left")}
     function dashedTimeAxis(x,y1,y2){line(x,y1,x,y2,.14,true)}
     function doubleFrame(){box(X-1.5,Y-1.5,TW+3,TOTAL_END-Y+3,.55);box(X-.65,Y-.65,TW+1.3,TOTAL_END-Y+1.3,.16)}
-    function headerMain(n,pt,en,x,w){txt(n,x+w/2,Y+5.0,8.0,"bold");txt(pt,x+w/2,Y+H1+4.8,5.25,"normal","center",w-1);italic(en,x+w/2,Y+H1+7.0,3.5,"center",w-1)}
-    function headerSub(pt,en,x,w){txt(pt,x+w/2,Y+H1+H2+3.5,4.55,"normal","center",w-1);if(en)italic(en,x+w/2,Y+H1+H2+6.0,3.25,"center",w-1)}
+    function wrapped(v,x,y,w,size=5.7,style="normal",lineH=2.35){doc.setTextColor(...ink);doc.setFont("helvetica",style);doc.setFontSize(size);const lines=doc.splitTextToSize(String(v??""),Math.max(4,w-1.4));const totalH=(lines.length-1)*lineH;lines.forEach((lineText,i)=>doc.text(lineText,x,y-totalH/2+i*lineH,{align:"center"}));return lines.length}
+    function headerMain(n,pt,en,x,w){
+      txt(n,x+w/2,Y+5.2,8.5,"bold");
+      const ptY=Y+H1+4.15;
+      const ptLines=wrapped(pt,x+w/2,ptY,w,5.65,"normal",2.45);
+      if(en){const enY=Y+H1+H2-1.45+(ptLines>1?.25:0);italic(en,x+w/2,enY,3.75,"center",w-1)}
+    }
+    function headerSub(pt,en,x,w){
+      const ptLines=wrapped(pt,x+w/2,Y+H1+H2+3.45,w,4.9,"normal",2.15);
+      if(en)italic(en,x+w/2,Y+H1+H2+7.15+(ptLines>1?.15:0),3.45,"center",w-1)
+    }
     function arrowLabel(pt,en,y,x2){const tx=x2-18;txt(pt,tx,y+3.2,4.75,"normal","right");italic(en,tx,y+5.7,3.1,"right");line(tx+2,y+4.1,x2-2.3,y+4.1,.18,false);line(x2-4.7,y+2.7,x2-2.3,y+4.1,.18,false);line(x2-4.7,y+5.5,x2-2.3,y+4.1,.18,false)}
     function cleanRemark(r){const s=String(r.notes||"").trim();if(!s||/^Imported from\b/i.test(s)||/^Roster\b/i.test(s))return"";return s}
     function intro(){
@@ -93,23 +102,23 @@
       timeSubs.forEach(([sx,sw])=>dashedTimeAxis(sx+sw/2,DATA_Y,TOTAL_END));
       let y=DATA_Y;
       for(let i=0;i<ROWS;i++,y+=RH){const r=rs[i];if(!r)continue;const ty=y+4.35;
-        fit(date(r.date),c[0].x+c[0].w/2,ty,c[0].w,6.15,"normal");
-        fit(r.dep||"",c[1].x+c[1].w/3,ty,c[1].w*2/3,6.55,"normal");fit(r.off||"",depSplit+c[1].w/6,ty,c[1].w/3,6.25,"normal");
-        fit(r.arr||"",c[2].x+c[2].w/3,ty,c[2].w*2/3,6.55,"normal");fit(r.on||"",arrSplit+c[2].w/6,ty,c[2].w/3,6.25,"normal");
-        fit(r.model||"",c[3].x+c[3].w/4,ty,c[3].w/2,6.25,"normal");fit(r.registration||"",acSplit+c[3].w/4,ty,c[3].w/2,6.25,"normal");
-        timeValue(single(r),c[4].x,ty,c[4].w/2,6.55);timeValue(0,singleSplit,ty,c[4].w/2,6.55);
-        timeValue(multi(r),c[5].x,ty,c[5].w,6.85);timeValue(isSim(r)?0:num(r.blockMin||r.flightMin),c[6].x,ty,c[6].w,6.85);
-        fit(r.captain||"",c[7].x+c[7].w/2,ty,c[7].w,4.8,"normal");
-        txt(ct(r.toDay),c[8].x+c[8].w/4,ty,6.45);txt(ct(r.toNight),toSplit+c[8].w/4,ty,6.45);txt(ct(r.ldgDay),c[9].x+c[9].w/4,ty,6.45);txt(ct(r.ldgNight),ldgSplit+c[9].w/4,ty,6.45);
+        fit(date(r.date),c[0].x+c[0].w/2,ty,c[0].w,6.75,"normal");
+        fit(r.dep||"",c[1].x+c[1].w/3,ty,c[1].w*2/3,7.15,"normal");fit(r.off||"",depSplit+c[1].w/6,ty,c[1].w/3,6.95,"normal");
+        fit(r.arr||"",c[2].x+c[2].w/3,ty,c[2].w*2/3,7.15,"normal");fit(r.on||"",arrSplit+c[2].w/6,ty,c[2].w/3,6.95,"normal");
+        fit(r.model||"",c[3].x+c[3].w/4,ty,c[3].w/2,6.9,"normal");fit(r.registration||"",acSplit+c[3].w/4,ty,c[3].w/2,6.9,"normal");
+        timeValue(single(r),c[4].x,ty,c[4].w/2,7.3);timeValue(0,singleSplit,ty,c[4].w/2,7.3);
+        timeValue(multi(r),c[5].x,ty,c[5].w,7.6);timeValue(isSim(r)?0:num(r.blockMin||r.flightMin),c[6].x,ty,c[6].w,7.6);
+        fit(r.captain||"",c[7].x+c[7].w/2,ty,c[7].w,5.65,"normal");
+        txt(ct(r.toDay),c[8].x+c[8].w/4,ty,7.05);txt(ct(r.toNight),toSplit+c[8].w/4,ty,7.05);txt(ct(r.ldgDay),c[9].x+c[9].w/4,ty,7.05);txt(ct(r.ldgNight),ldgSplit+c[9].w/4,ty,7.05);
       }
       for(let j=0;j<=3;j++)line(X,DATA_END+j*TH,X+TW,DATA_END+j*TH,.18);
       const bands=[["TOTAL DA PÁGINA","Total this page",pageT],["TRANSPORTE DAS PÁGINAS ANTERIORES","Total from previous page",prevT],["TOTAIS GERAIS","Totals",allT]];
       bands.forEach((b,j)=>{const yy=DATA_END+j*TH,ty=yy+5.9;arrowLabel(b[0],b[1],yy,c[4].x);
-        timeValue(b[2].single,c[4].x,ty,c[4].w/2,j===2?6.7:6.25,j===2?"bold":"normal");
-        timeValue(b[2].multi,c[5].x,ty,c[5].w,j===2?6.7:6.25,j===2?"bold":"normal");
-        timeValue(b[2].flight,c[6].x,ty,c[6].w,j===2?6.7:6.25,j===2?"bold":"normal");
-        txt(ct(b[2].toD),c[8].x+c[8].w/4,ty,j===2?6.7:6.25,j===2?"bold":"normal");txt(ct(b[2].toN),toSplit+c[8].w/4,ty,j===2?6.7:6.25,j===2?"bold":"normal");
-        txt(ct(b[2].ldgD),c[9].x+c[9].w/4,ty,j===2?6.7:6.25,j===2?"bold":"normal");txt(ct(b[2].ldgN),ldgSplit+c[9].w/4,ty,j===2?6.7:6.25,j===2?"bold":"normal");
+        timeValue(b[2].single,c[4].x,ty,c[4].w/2,j===2?7.35:6.9,j===2?"bold":"normal");
+        timeValue(b[2].multi,c[5].x,ty,c[5].w,j===2?7.35:6.9,j===2?"bold":"normal");
+        timeValue(b[2].flight,c[6].x,ty,c[6].w,j===2?7.35:6.9,j===2?"bold":"normal");
+        txt(ct(b[2].toD),c[8].x+c[8].w/4,ty,j===2?7.35:6.9,j===2?"bold":"normal");txt(ct(b[2].toN),toSplit+c[8].w/4,ty,j===2?7.35:6.9,j===2?"bold":"normal");
+        txt(ct(b[2].ldgD),c[9].x+c[9].w/4,ty,j===2?7.35:6.9,j===2?"bold":"normal");txt(ct(b[2].ldgN),ldgSplit+c[9].w/4,ty,j===2?7.35:6.9,j===2?"bold":"normal");
       });
     }
     function right(rs,prevT,pageT,allT){
@@ -133,14 +142,14 @@
       timeCells.forEach(([sx,sw])=>dashedTimeAxis(sx+sw/2,DATA_Y,TOTAL_END));
       let y=DATA_Y;
       for(let i=0;i<ROWS;i++,y+=RH){const r=rs[i];if(!r)continue;const ty=y+4.35;
-        timeValue(r.nightMin,c[0].x,ty,c[0].w/2,6.65);timeValue(r.ifrMin,c[0].x+c[0].w/2,ty,c[0].w/2,6.65);
-        timeValue(pic(r),c[1].x,ty,c[1].w/4,6.65);timeValue(sic(r),c[1].x+c[1].w/4,ty,c[1].w/4,6.65);timeValue(dual(r),c[1].x+c[1].w/2,ty,c[1].w/4,6.65);timeValue(instr(r),c[1].x+c[1].w*.75,ty,c[1].w/4,6.65);
-        if(isSim(r)){fit(date(r.date),c[2].x+c[2].w/6,ty,c[2].w/3,5.95);fit(r.model||r.flight||"SIM",c[2].x+c[2].w/2,ty,c[2].w/3,5.95);timeValue(r.simMin,c[2].x+c[2].w*2/3,ty,c[2].w/3,6.65)}
-        const remark=cleanRemark(r);if(remark){doc.setFont("helvetica","normal");doc.setFontSize(4.55);doc.setTextColor(...ink);doc.text(remark,c[3].x+2,ty,{maxWidth:c[3].w-4})}
+        timeValue(r.nightMin,c[0].x,ty,c[0].w/2,7.35);timeValue(r.ifrMin,c[0].x+c[0].w/2,ty,c[0].w/2,7.35);
+        timeValue(pic(r),c[1].x,ty,c[1].w/4,7.35);timeValue(sic(r),c[1].x+c[1].w/4,ty,c[1].w/4,7.35);timeValue(dual(r),c[1].x+c[1].w/2,ty,c[1].w/4,7.35);timeValue(instr(r),c[1].x+c[1].w*.75,ty,c[1].w/4,7.35);
+        if(isSim(r)){fit(date(r.date),c[2].x+c[2].w/6,ty,c[2].w/3,6.55);fit(r.model||r.flight||"SIM",c[2].x+c[2].w/2,ty,c[2].w/3,6.55);timeValue(r.simMin,c[2].x+c[2].w*2/3,ty,c[2].w/3,7.35)}
+        const remark=cleanRemark(r);if(remark){doc.setFont("helvetica","normal");doc.setFontSize(5.0);doc.setTextColor(...ink);doc.text(remark,c[3].x+2,ty,{maxWidth:c[3].w-4})}
       }
       for(let j=0;j<=3;j++)line(X,DATA_END+j*TH,c[3].x,DATA_END+j*TH,.18);
       const bands=[pageT,prevT,allT];
-      bands.forEach((b,j)=>{const yy=DATA_END+j*TH,ty=yy+5.9,style=j===2?"bold":"normal",fs=j===2?6.7:6.25;
+      bands.forEach((b,j)=>{const yy=DATA_END+j*TH,ty=yy+5.9,style=j===2?"bold":"normal",fs=j===2?7.35:6.9;
         timeValue(b.night,c[0].x,ty,c[0].w/2,fs,style);timeValue(b.ifr,c[0].x+c[0].w/2,ty,c[0].w/2,fs,style);
         timeValue(b.pic,c[1].x,ty,c[1].w/4,fs,style);timeValue(b.sic,c[1].x+c[1].w/4,ty,c[1].w/4,fs,style);timeValue(b.dual,c[1].x+c[1].w/2,ty,c[1].w/4,fs,style);timeValue(b.instr,c[1].x+c[1].w*.75,ty,c[1].w/4,fs,style);
         timeValue(b.sim,c[2].x+c[2].w*2/3,ty,c[2].w/3,fs,style);
