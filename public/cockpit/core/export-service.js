@@ -2,7 +2,7 @@
   "use strict";
   const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const hm=value=>{const n=Math.max(0,Math.round(Number(value)||0));return `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`},dmy=iso=>iso?iso.split("-").reverse().join("/"):"";
-  // Flight Intelligence v18.49 · exact PilotLog grid and readable EASA typography
+  // Flight Intelligence v18.55 · corrected PilotLog numbering and larger EASA typography
   const templates=[{id:"easa",name:"EASA flight crew logbook",active:true,description:"FCL.050-aligned columns, page totals and signature area."},{id:"professional",name:"Flight Intelligence Professional",active:true,description:"Modern compact landscape report."},{id:"faa",name:"FAA",description:"Adapter prepared for a later release."},{id:"caa-uk",name:"CAA UK",description:"Adapter prepared for a later release."},{id:"casa",name:"CASA",description:"Adapter prepared for a later release."},{id:"transport-canada",name:"Transport Canada",description:"Adapter prepared for a later release."}];
   const columns=[["Date",r=>dmy(r.date)],["Flight / Callsign",r=>r.flight],["Departure",r=>r.dep],["Off blocks",r=>r.off],["Arrival",r=>r.arr],["On blocks",r=>r.on],["Aircraft type",r=>r.model],["Registration",r=>r.registration],["Airline",r=>r.airline],["Commander",r=>r.captain],["Role",r=>r.role],["Block time",r=>hm(r.blockMin)],["Flight time",r=>hm(r.flightMin)],["Night",r=>hm(r.nightMin)],["IFR",r=>hm(r.ifrMin)],["SIC",r=>hm(r.sicMin)],["Simulator",r=>hm(r.simMin)],["TO Day",r=>r.toDay],["TO Night",r=>r.toNight],["LDG Day",r=>r.ldgDay],["LDG Night",r=>r.ldgNight],["Notes",r=>r.notes],["Source / verification",r=>r.verified]];
   function rows(){return window.FI_APP?.filteredRecords?.()||window.FI_STORE.getState().records}
@@ -40,9 +40,9 @@
     function timeValue(v,x,y,w,size=6.0,style="normal"){const [h,m]=timeParts(v);if(!h&&!m)return;txt(h,x+w/2-.7,y,size,style,"right");txt(m,x+w/2+.7,y,size,style,"left")}
     function dashedTimeAxis(x,y1,y2){line(x,y1,x,y2,.14,true)}
     function doubleFrame(){box(X-1.5,Y-1.5,TW+3,TOTAL_END-Y+3,.55);box(X-.65,Y-.65,TW+1.3,TOTAL_END-Y+1.3,.16)}
-    function headerMain(n,pt,en,x,w){txt(n,x+w/2,Y+4.9,7.2,"bold");txt(pt,x+w/2,Y+H1+4.6,4.8,"normal","center",w-1);italic(en,x+w/2,Y+H1+6.8,3.15,"center",w-1)}
-    function headerSub(pt,en,x,w){txt(pt,x+w/2,Y+H1+H2+3.4,4.0,"normal","center",w-1);if(en)italic(en,x+w/2,Y+H1+H2+5.8,2.95,"center",w-1)}
-    function arrowLabel(pt,en,y,x2){const tx=x2-18;txt(pt,tx,y+3.1,4.35,"normal","right");italic(en,tx,y+5.5,2.8,"right");line(tx+2,y+4.1,x2-2.3,y+4.1,.18,false);line(x2-4.7,y+2.7,x2-2.3,y+4.1,.18,false);line(x2-4.7,y+5.5,x2-2.3,y+4.1,.18,false)}
+    function headerMain(n,pt,en,x,w){txt(n,x+w/2,Y+5.0,8.0,"bold");txt(pt,x+w/2,Y+H1+4.8,5.25,"normal","center",w-1);italic(en,x+w/2,Y+H1+7.0,3.5,"center",w-1)}
+    function headerSub(pt,en,x,w){txt(pt,x+w/2,Y+H1+H2+3.5,4.55,"normal","center",w-1);if(en)italic(en,x+w/2,Y+H1+H2+6.0,3.25,"center",w-1)}
+    function arrowLabel(pt,en,y,x2){const tx=x2-18;txt(pt,tx,y+3.2,4.75,"normal","right");italic(en,tx,y+5.7,3.1,"right");line(tx+2,y+4.1,x2-2.3,y+4.1,.18,false);line(x2-4.7,y+2.7,x2-2.3,y+4.1,.18,false);line(x2-4.7,y+5.5,x2-2.3,y+4.1,.18,false)}
     function cleanRemark(r){const s=String(r.notes||"").trim();if(!s||/^Imported from\b/i.test(s)||/^Roster\b/i.test(s))return"";return s}
     function intro(){
       doc.setFillColor(255,255,255);doc.rect(0,0,W,H,"F");
@@ -71,19 +71,21 @@
       widths.forEach(w=>{c.push({x,w});x+=w});
       doubleFrame();box(X,Y,TW,TOTAL_END-Y,.18);
       line(X,Y+H1,X+TW,Y+H1);line(X,Y+H1+H2,X+TW,Y+H1+H2);line(X,DATA_Y,X+TW,DATA_Y);
-      for(let i=1;i<c.length;i++)line(c[i].x,Y,c[i].x,i<4?DATA_END:TOTAL_END);
+      for(let i=1;i<c.length;i++){const top=(i===5||i===9)?Y+H1:Y;line(c[i].x,top,c[i].x,i<4?DATA_END:TOTAL_END)}
       const depSplit=c[1].x+c[1].w*2/3,arrSplit=c[2].x+c[2].w*2/3,acSplit=c[3].x+c[3].w/2,singleSplit=c[4].x+c[4].w/2,toSplit=c[8].x+c[8].w/2,ldgSplit=c[9].x+c[9].w/2;
       line(depSplit,Y+H1+H2,depSplit,DATA_END);line(arrSplit,Y+H1+H2,arrSplit,DATA_END);line(acSplit,Y+H1+H2,acSplit,DATA_END);line(singleSplit,Y+H1+H2,singleSplit,TOTAL_END);line(toSplit,Y+H1+H2,toSplit,TOTAL_END);line(ldgSplit,Y+H1+H2,ldgSplit,TOTAL_END);
       headerMain("1","DATA","",c[0].x,c[0].w);headerSub("DATE","(dd/mm/yy)",c[0].x,c[0].w);
       headerMain("2","PARTIDA","Departure",c[1].x,c[1].w);headerSub("LOCAL","Place",c[1].x,c[1].w*2/3);headerSub("HORA","Time",depSplit,c[1].w/3);
       headerMain("3","CHEGADA","Arrival",c[2].x,c[2].w);headerSub("LOCAL","Place",c[2].x,c[2].w*2/3);headerSub("HORA","Time",arrSplit,c[2].w/3);
       headerMain("4","AERONAVE","Aircraft",c[3].x,c[3].w);headerSub("MARCA, MODELO, VARIANTE","Model, mark, variant",c[3].x,c[3].w/2);headerSub("MATRÍCULA","Registration",acSplit,c[3].w/2);
-      headerMain("5","TEMPO EM MONOPILOTO","Single pilot time",c[4].x,c[4].w);headerSub("SE","",c[4].x,c[4].w/2);headerSub("ME","",singleSplit,c[4].w/2);
-      headerMain("6","TEMPO EM MULTIPILOTO","Multi-pilot time",c[5].x,c[5].w);
-      headerMain("7","TEMPO TOTAL DE VOO","Total time of flight",c[6].x,c[6].w);
-      headerMain("8","NOME DO PILOTO COMANDANTE","Name of pilot in command",c[7].x,c[7].w);
+      headerMain("","TEMPO EM MONOPILOTO","Single pilot time",c[4].x,c[4].w);headerSub("SE","",c[4].x,c[4].w/2);headerSub("ME","",singleSplit,c[4].w/2);
+      headerMain("","TEMPO EM MULTIPILOTO","Multi-pilot time",c[5].x,c[5].w);
+      txt("5",c[4].x+(c[4].w+c[5].w)/2,Y+5.0,8.0,"bold");
+      headerMain("6","TEMPO TOTAL DE VOO","Total time of flight",c[6].x,c[6].w);
+      headerMain("7","NOME DO PILOTO COMANDANTE","Name of pilot in command",c[7].x,c[7].w);
       headerMain("","DESCOLAGENS","Take-offs",c[8].x,c[8].w);headerSub("D","",c[8].x,c[8].w/2);headerSub("N","",toSplit,c[8].w/2);
       headerMain("","ATERRAGENS","Landings",c[9].x,c[9].w);headerSub("D","",c[9].x,c[9].w/2);headerSub("N","",ldgSplit,c[9].w/2);
+      txt("8",c[8].x+(c[8].w+c[9].w)/2,Y+5.0,8.0,"bold");
       for(let i=0;i<=ROWS;i++)line(X,DATA_Y+i*RH,X+TW,DATA_Y+i*RH,.16);
       const timeSubs=[
         [c[4].x,c[4].w/2],[singleSplit,c[4].w/2],[c[5].x,c[5].w],[c[6].x,c[6].w]
@@ -91,23 +93,23 @@
       timeSubs.forEach(([sx,sw])=>dashedTimeAxis(sx+sw/2,DATA_Y,TOTAL_END));
       let y=DATA_Y;
       for(let i=0;i<ROWS;i++,y+=RH){const r=rs[i];if(!r)continue;const ty=y+4.35;
-        fit(date(r.date),c[0].x+c[0].w/2,ty,c[0].w,5.5,"normal");
-        fit(r.dep||"",c[1].x+c[1].w/3,ty,c[1].w*2/3,6.0,"normal");fit(r.off||"",depSplit+c[1].w/6,ty,c[1].w/3,5.7,"normal");
-        fit(r.arr||"",c[2].x+c[2].w/3,ty,c[2].w*2/3,6.0,"normal");fit(r.on||"",arrSplit+c[2].w/6,ty,c[2].w/3,5.7,"normal");
-        fit(r.model||"",c[3].x+c[3].w/4,ty,c[3].w/2,5.7,"normal");fit(r.registration||"",acSplit+c[3].w/4,ty,c[3].w/2,5.7,"normal");
-        timeValue(single(r),c[4].x,ty,c[4].w/2,5.8);timeValue(0,singleSplit,ty,c[4].w/2,5.8);
-        timeValue(multi(r),c[5].x,ty,c[5].w,6.1);timeValue(isSim(r)?0:num(r.blockMin||r.flightMin),c[6].x,ty,c[6].w,6.1);
-        fit(r.captain||"",c[7].x+c[7].w/2,ty,c[7].w,4.1,"normal");
-        txt(ct(r.toDay),c[8].x+c[8].w/4,ty,5.8);txt(ct(r.toNight),toSplit+c[8].w/4,ty,5.8);txt(ct(r.ldgDay),c[9].x+c[9].w/4,ty,5.8);txt(ct(r.ldgNight),ldgSplit+c[9].w/4,ty,5.8);
+        fit(date(r.date),c[0].x+c[0].w/2,ty,c[0].w,6.15,"normal");
+        fit(r.dep||"",c[1].x+c[1].w/3,ty,c[1].w*2/3,6.55,"normal");fit(r.off||"",depSplit+c[1].w/6,ty,c[1].w/3,6.25,"normal");
+        fit(r.arr||"",c[2].x+c[2].w/3,ty,c[2].w*2/3,6.55,"normal");fit(r.on||"",arrSplit+c[2].w/6,ty,c[2].w/3,6.25,"normal");
+        fit(r.model||"",c[3].x+c[3].w/4,ty,c[3].w/2,6.25,"normal");fit(r.registration||"",acSplit+c[3].w/4,ty,c[3].w/2,6.25,"normal");
+        timeValue(single(r),c[4].x,ty,c[4].w/2,6.55);timeValue(0,singleSplit,ty,c[4].w/2,6.55);
+        timeValue(multi(r),c[5].x,ty,c[5].w,6.85);timeValue(isSim(r)?0:num(r.blockMin||r.flightMin),c[6].x,ty,c[6].w,6.85);
+        fit(r.captain||"",c[7].x+c[7].w/2,ty,c[7].w,4.8,"normal");
+        txt(ct(r.toDay),c[8].x+c[8].w/4,ty,6.45);txt(ct(r.toNight),toSplit+c[8].w/4,ty,6.45);txt(ct(r.ldgDay),c[9].x+c[9].w/4,ty,6.45);txt(ct(r.ldgNight),ldgSplit+c[9].w/4,ty,6.45);
       }
       for(let j=0;j<=3;j++)line(X,DATA_END+j*TH,X+TW,DATA_END+j*TH,.18);
       const bands=[["TOTAL DA PÁGINA","Total this page",pageT],["TRANSPORTE DAS PÁGINAS ANTERIORES","Total from previous page",prevT],["TOTAIS GERAIS","Totals",allT]];
       bands.forEach((b,j)=>{const yy=DATA_END+j*TH,ty=yy+5.9;arrowLabel(b[0],b[1],yy,c[4].x);
-        timeValue(b[2].single,c[4].x,ty,c[4].w/2,j===2?6.0:5.7,j===2?"bold":"normal");
-        timeValue(b[2].multi,c[5].x,ty,c[5].w,j===2?6.0:5.7,j===2?"bold":"normal");
-        timeValue(b[2].flight,c[6].x,ty,c[6].w,j===2?6.0:5.7,j===2?"bold":"normal");
-        txt(ct(b[2].toD),c[8].x+c[8].w/4,ty,j===2?6.0:5.7,j===2?"bold":"normal");txt(ct(b[2].toN),toSplit+c[8].w/4,ty,j===2?6.0:5.7,j===2?"bold":"normal");
-        txt(ct(b[2].ldgD),c[9].x+c[9].w/4,ty,j===2?6.0:5.7,j===2?"bold":"normal");txt(ct(b[2].ldgN),ldgSplit+c[9].w/4,ty,j===2?6.0:5.7,j===2?"bold":"normal");
+        timeValue(b[2].single,c[4].x,ty,c[4].w/2,j===2?6.7:6.25,j===2?"bold":"normal");
+        timeValue(b[2].multi,c[5].x,ty,c[5].w,j===2?6.7:6.25,j===2?"bold":"normal");
+        timeValue(b[2].flight,c[6].x,ty,c[6].w,j===2?6.7:6.25,j===2?"bold":"normal");
+        txt(ct(b[2].toD),c[8].x+c[8].w/4,ty,j===2?6.7:6.25,j===2?"bold":"normal");txt(ct(b[2].toN),toSplit+c[8].w/4,ty,j===2?6.7:6.25,j===2?"bold":"normal");
+        txt(ct(b[2].ldgD),c[9].x+c[9].w/4,ty,j===2?6.7:6.25,j===2?"bold":"normal");txt(ct(b[2].ldgN),ldgSplit+c[9].w/4,ty,j===2?6.7:6.25,j===2?"bold":"normal");
       });
     }
     function right(rs,prevT,pageT,allT){
@@ -131,14 +133,14 @@
       timeCells.forEach(([sx,sw])=>dashedTimeAxis(sx+sw/2,DATA_Y,TOTAL_END));
       let y=DATA_Y;
       for(let i=0;i<ROWS;i++,y+=RH){const r=rs[i];if(!r)continue;const ty=y+4.35;
-        timeValue(r.nightMin,c[0].x,ty,c[0].w/2,6.0);timeValue(r.ifrMin,c[0].x+c[0].w/2,ty,c[0].w/2,6.0);
-        timeValue(pic(r),c[1].x,ty,c[1].w/4,6.0);timeValue(sic(r),c[1].x+c[1].w/4,ty,c[1].w/4,6.0);timeValue(dual(r),c[1].x+c[1].w/2,ty,c[1].w/4,6.0);timeValue(instr(r),c[1].x+c[1].w*.75,ty,c[1].w/4,6.0);
-        if(isSim(r)){fit(date(r.date),c[2].x+c[2].w/6,ty,c[2].w/3,5.4);fit(r.model||r.flight||"SIM",c[2].x+c[2].w/2,ty,c[2].w/3,5.4);timeValue(r.simMin,c[2].x+c[2].w*2/3,ty,c[2].w/3,6.0)}
-        const remark=cleanRemark(r);if(remark){doc.setFont("helvetica","normal");doc.setFontSize(4.0);doc.setTextColor(...ink);doc.text(remark,c[3].x+2,ty,{maxWidth:c[3].w-4})}
+        timeValue(r.nightMin,c[0].x,ty,c[0].w/2,6.65);timeValue(r.ifrMin,c[0].x+c[0].w/2,ty,c[0].w/2,6.65);
+        timeValue(pic(r),c[1].x,ty,c[1].w/4,6.65);timeValue(sic(r),c[1].x+c[1].w/4,ty,c[1].w/4,6.65);timeValue(dual(r),c[1].x+c[1].w/2,ty,c[1].w/4,6.65);timeValue(instr(r),c[1].x+c[1].w*.75,ty,c[1].w/4,6.65);
+        if(isSim(r)){fit(date(r.date),c[2].x+c[2].w/6,ty,c[2].w/3,5.95);fit(r.model||r.flight||"SIM",c[2].x+c[2].w/2,ty,c[2].w/3,5.95);timeValue(r.simMin,c[2].x+c[2].w*2/3,ty,c[2].w/3,6.65)}
+        const remark=cleanRemark(r);if(remark){doc.setFont("helvetica","normal");doc.setFontSize(4.55);doc.setTextColor(...ink);doc.text(remark,c[3].x+2,ty,{maxWidth:c[3].w-4})}
       }
       for(let j=0;j<=3;j++)line(X,DATA_END+j*TH,c[3].x,DATA_END+j*TH,.18);
       const bands=[pageT,prevT,allT];
-      bands.forEach((b,j)=>{const yy=DATA_END+j*TH,ty=yy+5.9,style=j===2?"bold":"normal",fs=j===2?6.0:5.7;
+      bands.forEach((b,j)=>{const yy=DATA_END+j*TH,ty=yy+5.9,style=j===2?"bold":"normal",fs=j===2?6.7:6.25;
         timeValue(b.night,c[0].x,ty,c[0].w/2,fs,style);timeValue(b.ifr,c[0].x+c[0].w/2,ty,c[0].w/2,fs,style);
         timeValue(b.pic,c[1].x,ty,c[1].w/4,fs,style);timeValue(b.sic,c[1].x+c[1].w/4,ty,c[1].w/4,fs,style);timeValue(b.dual,c[1].x+c[1].w/2,ty,c[1].w/4,fs,style);timeValue(b.instr,c[1].x+c[1].w*.75,ty,c[1].w/4,fs,style);
         timeValue(b.sim,c[2].x+c[2].w*2/3,ty,c[2].w/3,fs,style);
