@@ -25,3 +25,17 @@
 /* v1.1 beta access and resilient direct downloads */
 .android-upgrade-note{display:block;margin-top:10px;color:#f3c46b;font-size:9px;line-height:1.45;text-align:center}
 .demo-login-button{margin-top:28px;width:100%;height:53px;border-radius:11px;background:linear-gradient(110deg,#effff9,#bffff0);color:#082018;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:850;font-size:13px;box-shadow:0 15px 44px rgba(73,238,192,.14);transition:.2s}.demo-login-button:hover{transform:translateY(-1px);box-shadow:0 18px 52px rgba(73,238,192,.22)}.demo-ready{border-color:rgba(118,247,196,.22)}.auth-divider{display:flex;align-items:center;gap:10px;margin:20px 0 0;color:#4e6870;font-size:8px;text-transform:uppercase;letter-spacing:.12em}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}.demo-login-button+.auth-pending+.auth-divider+.google-button{margin-top:12px;height:49px;font-size:12px;opacity:.46}.download-action{text-decoration:none;position:relative;z-index:2}.ios-actions a{position:relative;z-index:2}
+
+html:not([data-site-lang-ready]) body{opacity:0}body{transition:opacity .12s ease}
+.site-language-picker{height:36px;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:0 9px;background:rgba(255,255,255,.035);color:#b9c9cb;white-space:nowrap}
+.site-language-picker:hover{border-color:rgba(118,247,196,.35);background:rgba(118,247,196,.055)}
+.site-language-picker .site-language-globe{font-size:14px;color:var(--mint);line-height:1}
+.site-language-picker select{appearance:none;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-width:76px;padding-right:4px}
+.site-language-picker.compact select{min-width:38px}
+.site-language-picker option{background:#0b1c24;color:#effff9}
+.subnav-actions{display:flex;align-items:center;gap:16px}
+.login-language{position:absolute;right:30px;top:28px;z-index:5}
+html[dir="rtl"] .site-language-picker{direction:rtl}
+html[dir="rtl"] .hero-copy,html[dir="rtl"] .section-intro,html[dir="rtl"] .roadmap-copy,html[dir="rtl"] .faq-title,html[dir="rtl"] .footer-grid,html[dir="rtl"] .download-hero,html[dir="rtl"] .ios-copy,html[dir="rtl"] .login-card{text-align:right}
+@media(max-width:980px){.nav-actions{gap:10px}.site-language-picker.compact{padding:0 7px}.site-language-picker.compact .site-language-globe{display:none}.site-language-picker.compact select{min-width:32px}.subnav-actions{gap:10px}}
+@media(max-width:700px){.nav-actions .site-language-picker{display:inline-flex}.login-language{right:18px;top:18px}.site-language-picker{height:34px}}
