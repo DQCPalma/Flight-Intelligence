@@ -11,13 +11,16 @@
 
   function normalize(raw, fallbackId) {
     const role = ["PF", "PM", "SIM"].includes(raw.role) ? raw.role : "PM";
+    const flight = text(raw.flight, 24).toUpperCase();
+    const codeInfo = window.FI_ROSTER_CODES?.describe?.(raw.rosterCode || flight);
     const allowedTypes = ["flight", "simulator", "rest", "standby", "training", "leave", "duty"];
     const requestedType = text(raw.type, 32).toLowerCase();
-    const type = allowedTypes.includes(requestedType) ? requestedType : (role === "SIM" ? "simulator" : "flight");
+    const inferredType = codeInfo?.type || (role === "SIM" ? "simulator" : ((raw.dep || raw.arr) ? "flight" : "duty"));
+    const type = allowedTypes.includes(requestedType) ? requestedType : inferredType;
     return {
       id: text(raw.id || fallbackId, 64),
       date: date(raw.date),
-      flight: text(raw.flight, 24).toUpperCase(),
+      flight,
       dep: text(raw.dep, 4).toUpperCase(),
       arr: text(raw.arr, 4).toUpperCase(),
       off: clock(raw.off),
@@ -26,6 +29,10 @@
       airline: text(raw.airline || (role === "SIM" ? "Training" : "Eurowings"), 80),
       role,
       type,
+      rosterCode: text(raw.rosterCode || codeInfo?.canonicalCode || "", 24).toUpperCase(),
+      codeName: text(raw.codeName || codeInfo?.name || "", 160),
+      codeDescription: text(raw.codeDescription || codeInfo?.description || "", 240),
+      codeCategory: text(raw.codeCategory || codeInfo?.category || "", 40).toLowerCase(),
       blockMin: minutes(raw.blockMin),
       simMin: minutes(raw.simMin),
       durationMin: minutes(raw.durationMin),
