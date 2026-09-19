@@ -146,3 +146,19 @@ body{padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-righ
 #rosterKpis article:nth-child(4)>span{color:var(--red)!important;border-color:rgba(255,91,112,.35)!important;background:rgba(255,91,112,.07)!important}
 @media(max-width:1100px){#rosterKpis.roster-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:680px){#rosterKpis.roster-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Roster absence/vacation codes · v19.03 */
+.roster-chip.absence,.roster-agenda-item.absence{border-left-color:var(--cyan2)!important;background:rgba(29,185,232,.07)!important}
+.roster-chip.vacation,.roster-agenda-item.vacation{border-left-color:var(--lime)!important;background:rgba(123,240,176,.07)!important}
+.roster-agenda-item.absence .roster-event-icon{color:var(--cyan2)!important;background:rgba(29,185,232,.11)!important}
+.roster-agenda-item.vacation .roster-event-icon{color:var(--lime)!important;background:rgba(123,240,176,.11)!important}
+.roster-strip-day i.absence{background:var(--cyan2)!important}
+.roster-strip-day i.vacation{background:var(--lime)!important}
+.roster-legend i.sick{background:var(--red)!important}
+.roster-legend i.rest{background:#8193a8!important}
+.roster-legend i.standby{background:var(--amber)!important}
+.roster-legend i.training,.roster-legend i.simulator{background:var(--violet)!important}
+.roster-legend i.absence{background:var(--cyan2)!important}
+.roster-legend i.vacation{background:var(--lime)!important}
+.roster-legend i.leave{background:var(--soft)!important}
+.roster-legend i.duty{background:var(--cyan)!important}
