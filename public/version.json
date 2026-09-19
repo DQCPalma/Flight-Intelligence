@@ -1,6 +1,10 @@
 {
-  "version": "19.00",
+  "version": "19.01",
   "channel": "public-preview",
   "basedOn": "v18.57",
+  "features": [
+    "website-i18n",
+    "cockpit-i18n"
+  ],
   "created": "2026-09-19"
 }
