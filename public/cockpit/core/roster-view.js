@@ -41,15 +41,18 @@
     return "duty";
   }
 
+  function codeInfo(item) {
+    return window.FI_ROSTER_CODES?.describe?.(item.rosterCode || item.flight || item.title || "") || null;
+  }
   function status(item) {
-    const type = itemType(item), code = String(item.flight || item.title || "").toUpperCase().replace(/\s+/g," ").trim();
-    if (/^(KCC|SIC)/.test(code)) return { key:"sick", label:"Sick" };
-    if (code === "EZ") return { key:"absence", label:t("absence") };
-    if (/^U(?: R)?$/.test(code)) return { key:"vacation", label:t("vacation") };
-    if (["rest", "standby", "training", "leave", "duty"].includes(type)) return { key:type, label:t(type) };
-    if (item.origin === "logbook") return { key:"logged", label:t("logged") };
-    if (item.date < today()) return { key:"attention", label:t("attention") };
-    return { key:type === "simulator" ? "simulator" : "scheduled", label:type === "simulator" ? t("session") : t("scheduled") };
+    const type = itemType(item);
+    if (item.origin === "logbook") return { key:"logged", label:t("logged"), category:"flight" };
+    const info=codeInfo(item),category=info?.category||item.codeCategory||"";
+    const keyMap={sick:"sick",parental:"parental",nursing:"nursing",vacation:"vacation",off:"rest",standby:"standby",simulator:"simulator",training:"training",leave:"leave",office:"office",medical:"medical",logistics:"logistics",duty:"duty"};
+    if(info) return {key:keyMap[category]||type,label:info.name||t(type),category,description:info.description||""};
+    if (["rest", "standby", "training", "leave", "duty"].includes(type)) return { key:type, label:t(type), category:type };
+    if (item.date < today()) return { key:"attention", label:t("attention"), category:"attention" };
+    return { key:type === "simulator" ? "simulator" : "scheduled", label:type === "simulator" ? t("session") : t("scheduled"), category:type };
   }
 
   function displayAirport(code) { return window.FI_APP?.airportLabel?.(code) || code || "—"; }
@@ -115,12 +118,12 @@
   }
 
   function activityDetails(item) {
-    const type = itemType(item), state = status(item), duration = item.blockMin || item.simMin || item.durationMin || 0;
+    const type = itemType(item), state = status(item), duration = item.blockMin || item.simMin || item.durationMin || 0, official=codeInfo(item);
     const icons = { flight:"✈", simulator:"S", rest:"○", standby:"R", training:"T", leave:"L", duty:"D" };
     const title = type === "flight" ? `${displayAirport(item.dep)} → ${displayAirport(item.arr)}` : (item.flight || item.title || state.label);
-    const code = type === "flight" ? (item.flight || t("flight")) : state.label;
+    const code = type === "flight" ? (item.flight || t("flight")) : (official?.name||state.label);
     const time = item.off || item.on ? `${item.off || "—"} – ${item.on || "—"} UTC${duration ? ` · ${minutesLabel(duration)}` : ""}` : t("allDay");
-    const meta = [item.airline || (type === "flight" ? "Eurowings" : ""), state.label].filter(Boolean).join(" · ");
+    const meta = type==="flight" ? [item.airline||"Eurowings",state.label].filter(Boolean).join(" · ") : [official?.description||item.codeDescription||"",item.airline||""].filter(Boolean).join(" · ");
     return { type, state, icon:icons[type] || "D", title, code, time, meta };
   }
 
@@ -198,30 +201,21 @@
     });
   }
 
-  function legendInfo(item) {
-    const type=itemType(item), code=String(item.flight||item.title||"").toUpperCase().replace(/\s+/g," ").trim();
-    if(type==="flight") return {group:"flight",key:"scheduled",code:"EW####",label:t("flightDuty"),order:1};
-    if(/^(KCC|SIC)/.test(code)) return {group:"sick",key:"sick",code:code||"KCC-FLD",label:"Sick",order:2};
-    if(code==="EZ") return {group:"absence",key:"absence",code:"EZ",label:t("absence"),order:3};
-    if(/^U(?: R)?$/.test(code)) return {group:"vacation",key:"vacation",code:code||"U R",label:t("vacation"),order:4};
-    if(type==="rest") return {group:"rest",key:"rest",code:code||"OFF",label:t("offDay"),order:5};
-    if(type==="standby") return {group:"standby",key:"standby",code:code||"STBY",label:t("standby"),order:6};
-    if(type==="training") return {group:"training",key:"training",code:code||"TRG",label:t("training"),order:7};
-    if(type==="simulator") return {group:"simulator",key:"simulator",code:code||"SIM",label:t("sim"),order:8};
-    if(type==="leave") return {group:"leave",key:"leave",code:code||"LEAVE",label:t("leave"),order:9};
-    return {group:"duty",key:"duty",code:code||"DUTY",label:t("duty"),order:10};
+  function legendInfo(item,index) {
+    const type=itemType(item);
+    if(type==="flight") return {id:"flight",key:"scheduled",code:"EW####",label:t("flightDuty"),description:"",order:0};
+    const rawCode=String(item.flight||item.title||"").toUpperCase().replace(/\s+/g," ").trim()||"DUTY";
+    const official=codeInfo(item),state=status(item);
+    return {id:rawCode,key:state.key,code:rawCode,label:official?.name||state.label,description:official?.description||item.codeDescription||"",order:index+1};
   }
   function renderLegend(items) {
     const host=$("rosterLegend"); if(!host)return;
     const monthItems=items.filter(item=>monthKey(item.date)===visibleMonth);
-    const groups=new Map();
-    monthItems.forEach(item=>{
-      const info=legendInfo(item),current=groups.get(info.group)||{...info,codes:new Set()};
-      current.codes.add(info.code);groups.set(info.group,current);
-    });
-    host.innerHTML=[...groups.values()].sort((a,b)=>a.order-b.order).map(info=>{
-      const codes=info.group==="flight"?"EW####":[...info.codes].sort().join(" / ");
-      return `<span><i class="${esc(info.key)}"></i><b>${esc(codes)}</b> ${esc(info.label)}</span>`;
+    const entries=new Map();
+    monthItems.forEach((item,index)=>{const info=legendInfo(item,index);if(!entries.has(info.id))entries.set(info.id,info)});
+    host.innerHTML=[...entries.values()].sort((a,b)=>a.order-b.order).map(info=>{
+      const title=info.description?` title="${esc(info.description)}"`:"";
+      return `<span${title}><i class="${esc(info.key)}"></i><b>${esc(info.code)}</b> ${esc(info.label)}${info.description?` <em>· ${esc(info.description)}</em>`:""}</span>`;
     }).join("");
   }
 
@@ -231,7 +225,7 @@
     const sims = rows.filter(item => itemType(item) === "simulator");
     const sickRows = rows.filter(item => status(item).key === "sick");
     const sickDays = new Set(sickRows.map(item => item.date)).size;
-    const dutyDays = new Set(rows.filter(item => itemType(item) !== "rest" && status(item).key !== "sick").map(item => item.date)).size;
+    const dutyDays = new Set(rows.filter(item => !["rest","leave"].includes(itemType(item)) && status(item).key !== "sick").map(item => item.date)).size;
     const total = rows.reduce((sum, item) => sum + (item.blockMin || item.simMin || item.durationMin || 0), 0);
     const cards = [["▦",t("duties"),dutyDays],["✈",t("sectors"),flights.length],["S",t("sim"),sims.length],["✚",t("sickDays"),sickDays],["◷",t("time"),minutesLabel(total)]];
     $("rosterKpis").innerHTML = cards.map(card => `<article><span>${card[0]}</span><div><small>${esc(card[1])}</small><strong>${card[2]}</strong></div></article>`).join("");
