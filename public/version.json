@@ -1,5 +1,5 @@
 {
-  "version": "19.03",
+  "version": "19.04",
   "channel": "public-preview",
   "basedOn": "v18.57",
   "languages": [
@@ -18,7 +18,8 @@
     "website-i18n",
     "cockpit-i18n",
     "roster-all-day-codes",
-    "dynamic-roster-legend"
+    "dynamic-roster-legend",
+    "eurowings-netline-code-dictionary"
   ],
   "created": "2026-09-19"
 }
