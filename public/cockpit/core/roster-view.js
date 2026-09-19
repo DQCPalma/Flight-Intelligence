@@ -11,7 +11,7 @@
   const language = () => window.FI_I18N?.get?.() || "en";
   const locale = () => window.FI_I18N?.locale?.() || "en-GB";
   const copy = {
-    en: { calendar:"Operational calendar",duties:"Duty days",sectors:"Flight sectors",sim:"Simulator",time:"Scheduled time",sickDays:"Sick days",dayAgenda:"DAY AGENDA",noDuty:"No duties scheduled.",logged:"Logged",scheduled:"Scheduled",attention:"Past · not logged",session:"Simulator session",flight:"Flight",open:"Open logbook entry",records:"items",oneRecord:"item",today:"Today",monthly:"Monthly",daily:"Daily",rest:"Rest day",standby:"Standby",training:"Training",duty:"Duty",leave:"Leave",allDay:"All day" },
+    en: { calendar:"Operational calendar",duties:"Duty days",sectors:"Flight sectors",sim:"Simulator",time:"Scheduled time",sickDays:"Sick days",dayAgenda:"DAY AGENDA",noDuty:"No duties scheduled.",logged:"Logged",scheduled:"Scheduled",attention:"Past · not logged",session:"Simulator session",flight:"Flight",open:"Open logbook entry",records:"items",oneRecord:"item",today:"Today",monthly:"Monthly",daily:"Daily",rest:"Rest day",standby:"Standby",training:"Training",duty:"Duty",leave:"Leave",allDay:"All day",absence:"Absence",vacation:"Vacation",offDay:"OFF day",flightDuty:"Flight duty" },
     pt: { calendar:"Calendário operacional",duties:"Dias de serviço",sectors:"Setores de voo",sim:"Simulador",time:"Tempo planeado",sickDays:"Dias de baixa",dayAgenda:"AGENDA DO DIA",noDuty:"Não existem serviços planeados.",logged:"No logbook",scheduled:"Planeado",attention:"Passado · não registado",session:"Sessão de simulador",flight:"Voo",open:"Abrir registo do logbook",records:"itens",oneRecord:"item",today:"Hoje",monthly:"Mensal",daily:"Diário",rest:"Folga",standby:"Reserva",training:"Formação",duty:"Serviço",leave:"Férias",allDay:"Dia inteiro" },
     es: { calendar:"Calendario operacional",duties:"Días de servicio",sectors:"Sectores de vuelo",sim:"Simulador",time:"Tiempo programado",sickDays:"Días de baja",dayAgenda:"AGENDA DEL DÍA",noDuty:"No hay servicios programados.",logged:"En el logbook",scheduled:"Programado",attention:"Pasado · no registrado",session:"Sesión de simulador",flight:"Vuelo",open:"Abrir registro del logbook",records:"elementos",oneRecord:"elemento",today:"Hoy",monthly:"Mensual",daily:"Diario",rest:"Día libre",standby:"Reserva",training:"Formación",duty:"Servicio",leave:"Vacaciones",allDay:"Todo el día" }
   };
@@ -42,8 +42,10 @@
   }
 
   function status(item) {
-    const type = itemType(item);
-    if (/^(KCC|SIC)/i.test(String(item.flight || item.title || ""))) return { key:"sick", label:"Sick" };
+    const type = itemType(item), code = String(item.flight || item.title || "").toUpperCase().replace(/\s+/g," ").trim();
+    if (/^(KCC|SIC)/.test(code)) return { key:"sick", label:"Sick" };
+    if (code === "EZ") return { key:"absence", label:t("absence") };
+    if (/^U(?: R)?$/.test(code)) return { key:"vacation", label:t("vacation") };
     if (["rest", "standby", "training", "leave", "duty"].includes(type)) return { key:type, label:t(type) };
     if (item.origin === "logbook") return { key:"logged", label:t("logged") };
     if (item.date < today()) return { key:"attention", label:t("attention") };
@@ -196,6 +198,33 @@
     });
   }
 
+  function legendInfo(item) {
+    const type=itemType(item), code=String(item.flight||item.title||"").toUpperCase().replace(/\s+/g," ").trim();
+    if(type==="flight") return {group:"flight",key:"scheduled",code:"EW####",label:t("flightDuty"),order:1};
+    if(/^(KCC|SIC)/.test(code)) return {group:"sick",key:"sick",code:code||"KCC-FLD",label:"Sick",order:2};
+    if(code==="EZ") return {group:"absence",key:"absence",code:"EZ",label:t("absence"),order:3};
+    if(/^U(?: R)?$/.test(code)) return {group:"vacation",key:"vacation",code:code||"U R",label:t("vacation"),order:4};
+    if(type==="rest") return {group:"rest",key:"rest",code:code||"OFF",label:t("offDay"),order:5};
+    if(type==="standby") return {group:"standby",key:"standby",code:code||"STBY",label:t("standby"),order:6};
+    if(type==="training") return {group:"training",key:"training",code:code||"TRG",label:t("training"),order:7};
+    if(type==="simulator") return {group:"simulator",key:"simulator",code:code||"SIM",label:t("sim"),order:8};
+    if(type==="leave") return {group:"leave",key:"leave",code:code||"LEAVE",label:t("leave"),order:9};
+    return {group:"duty",key:"duty",code:code||"DUTY",label:t("duty"),order:10};
+  }
+  function renderLegend(items) {
+    const host=$("rosterLegend"); if(!host)return;
+    const monthItems=items.filter(item=>monthKey(item.date)===visibleMonth);
+    const groups=new Map();
+    monthItems.forEach(item=>{
+      const info=legendInfo(item),current=groups.get(info.group)||{...info,codes:new Set()};
+      current.codes.add(info.code);groups.set(info.group,current);
+    });
+    host.innerHTML=[...groups.values()].sort((a,b)=>a.order-b.order).map(info=>{
+      const codes=info.group==="flight"?"EW####":[...info.codes].sort().join(" / ");
+      return `<span><i class="${esc(info.key)}"></i><b>${esc(codes)}</b> ${esc(info.label)}</span>`;
+    }).join("");
+  }
+
   function renderKpis(items) {
     const rows = items.filter(item => monthKey(item.date) === visibleMonth);
     const flights = rows.filter(item => itemType(item) === "flight");
@@ -238,6 +267,7 @@
     renderAgenda(items);
     renderDailyRail(items);
     renderDailyFeed(items);
+    renderLegend(items);
     renderMode();
     window.FI_I18N?.apply?.($("rosterView"));
   }
