@@ -15,7 +15,7 @@
     pt: { calendar:"Calendário operacional",duties:"Dias de serviço",sectors:"Setores de voo",sim:"Simulador",time:"Tempo planeado",sickDays:"Dias de baixa",dayAgenda:"AGENDA DO DIA",noDuty:"Não existem serviços planeados.",logged:"No logbook",scheduled:"Planeado",attention:"Passado · não registado",session:"Sessão de simulador",flight:"Voo",open:"Abrir registo do logbook",records:"itens",oneRecord:"item",today:"Hoje",monthly:"Mensal",daily:"Diário",rest:"Folga",standby:"Reserva",training:"Formação",duty:"Serviço",leave:"Férias",allDay:"Dia inteiro" },
     es: { calendar:"Calendario operacional",duties:"Días de servicio",sectors:"Sectores de vuelo",sim:"Simulador",time:"Tiempo programado",sickDays:"Días de baja",dayAgenda:"AGENDA DEL DÍA",noDuty:"No hay servicios programados.",logged:"En el logbook",scheduled:"Programado",attention:"Pasado · no registrado",session:"Sesión de simulador",flight:"Vuelo",open:"Abrir registro del logbook",records:"elementos",oneRecord:"elemento",today:"Hoy",monthly:"Mensual",daily:"Diario",rest:"Día libre",standby:"Reserva",training:"Formación",duty:"Servicio",leave:"Vacaciones",allDay:"Todo el día" }
   };
-  const t = key => (copy[language()] || copy.en)[key] || key;
+  const t = key => { const source=(copy.en)[key]||key; return window.FI_I18N?.phrase?.(source)||source; };
 
   let visibleMonth = today().slice(0, 7);
   let selectedDate = today();
