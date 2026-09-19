@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SiteLanguageProvider } from "@/components/site-language";
 
 export const metadata: Metadata = {
-  title: "Flight Intelligence — O logbook que pensa contigo",
-  description: "Dashboard e logbook inteligente para pilotos: voos, horas, night time, PF/PM, frota, rotas e simulador num cockpit pessoal.",
+  title: "Flight Intelligence — The logbook that thinks with you",
+  description: "An intelligent pilot dashboard and logbook for flights, hours, night time, PF/PM, fleet, routes and simulator data in one personal cockpit.",
   other: { "codex-preview": "development" },
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
 };
-export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="pt"><body>{children}</body></html>}
+export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="en" suppressHydrationWarning><body><SiteLanguageProvider>{children}</SiteLanguageProvider></body></html>}
