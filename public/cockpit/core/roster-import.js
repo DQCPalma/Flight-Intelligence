@@ -25,7 +25,7 @@
   function activityRecord(date,code,provider,off="",on="",type="duty"){
     return {date,flight:code,dep:"",arr:"",off,on,model:"",registration:"",captain:"",airline:provider.airline,blockMin:0,simMin:0,durationMin:minutes(off,on),role:"PM",type,notes:`Imported ${type} from Eurowings roster (${code}).`,verified:`Roster import · ${provider.name}`};
   }
-  function classifyActivity(code){const c=String(code||"").toUpperCase();if(/^STBY|^SBY|^HSB|^ASB|RESERVE/.test(c))return"standby";if(/^(OFF|REST|RD|FREI|O_TX|O_M|O_S)/.test(c))return"rest";if(/VAC|LEAVE|HOL|URLAUB/.test(c))return"leave";if(/SIC|KCC-FLD/.test(c))return"duty";if(/TRAINING|TRG|GROUND|COURSE|LPC|OPC/.test(c))return"training";return"duty"}
+  function classifyActivity(code){const c=String(code||"").toUpperCase().replace(/\s+/g," ").trim();if(/^STBY|^SBY|^HSB|^ASB|RESERVE/.test(c))return"standby";if(/^(OFF|REST|RD|FREI|O_TX|O_M(?: R)?|O_S|O_V(?: R)?)$/.test(c))return"rest";if(/^(EZ|U(?: R)?)$/.test(c)||/VAC|LEAVE|HOL|URLAUB/.test(c))return"leave";if(/SIC|KCC-FLD/.test(c))return"duty";if(/TRAINING|TRG|GROUND|COURSE|LPC|OPC/.test(c))return"training";return"duty"}
   function parseText(text,period,provider=selected||providers[0]){
     const lines=String(text).replace(/\u00a0/g," ").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean),records=[];let day="";
     for(const line of lines){
@@ -36,8 +36,10 @@
       const sim=line.match(/\b(FT\d{2}(?:_[A-Z]{3})?|SIM|FSTD|FFS)\b.*?\b(\d{4}|\d{1,2}:\d{2})\b.*?\b(\d{4}|\d{1,2}:\d{2})\b/i);if(sim&&day){const off=clock(sim[2]),on=clock(sim[3]),duration=minutes(off,on);if(duration)records.push({date:day,flight:sim[1].toUpperCase(),dep:"",arr:"",off,on,model:"A320 FFS",registration:"",captain:"",airline:"Training",blockMin:0,simMin:duration,role:"SIM",type:"simulator",notes:"Imported simulator session from Eurowings roster.",verified:`Roster import · ${provider.name}`})}
       if(day&&!matches.length&&!sim&&named){
         const body=line.replace(/^\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d{1,2}\s*/i,"").trim();
-        const activity=body.match(/^(STBY(?:_[A-Z0-9]+)*|SBY(?:_[A-Z0-9]+)*|HSB(?:_[A-Z0-9]+)*|ASB(?:_[A-Z0-9]+)*|RESERVE|DAY\s*OFF|OFF|REST|RD|FREI|VAC(?:ATION)?|LEAVE|HOL(?:IDAY)?|URLAUB|O_TX|O_M(?:\s+R)?|O_S|KCC-FLD|SIC|TRAINING|TRG|GROUND|COURSE|LPC|OPC)\b/i);
-        if(activity){const code=activity[1].toUpperCase().replace(/\s+/g," "),times=[...body.matchAll(/\b(\d{4}|\d{1,2}:\d{2})\b/g)].map(m=>clock(m[1])).filter(v=>/^\d\d:\d\d$/.test(v)),off=times[0]||"",on=times[1]||"";records.push(activityRecord(day,code,provider,off,on,classifyActivity(code)))}
+        const activity=body.match(/^(STBY(?:_[A-Z0-9]+)*|SBY(?:_[A-Z0-9]+)*|HSB(?:_[A-Z0-9]+)*|ASB(?:_[A-Z0-9]+)*|RESERVE|DAY\s*OFF|OFF|REST|RD|FREI|VAC(?:ATION)?|LEAVE|HOL(?:IDAY)?|URLAUB|O_TX|O_M(?:\s+R)?|O_V(?:\s+R)?|O_S|EZ|U(?:\s+R)?|KCC-FLD|SIC|TRAINING|TRG|GROUND|COURSE|LPC|OPC)\b/i);
+        let code=activity?.[1]?.toUpperCase().replace(/\s+/g," ");
+        if(!code){const generic=body.match(/^([A-Z][A-Z0-9_-]{1,15}(?:\s+R)?)(?=\s|$)/);code=generic?.[1]?.replace(/\s+/g," ")||""}
+        if(code){const times=[...body.matchAll(/\b(\d{4}|\d{1,2}:\d{2})\b/g)].map(m=>clock(m[1])).filter(v=>/^\d\d:\d\d$/.test(v)),off=times[0]||"",on=times[1]||"";records.push(activityRecord(day,code,provider,off,on,classifyActivity(code)))}
       }
     }
     const unique=[...new Map(records.map(r=>[[r.date,r.flight,r.dep,r.arr,r.off,r.on,r.role].join("|"),r])).values()];
