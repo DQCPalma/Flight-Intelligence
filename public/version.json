@@ -1,5 +1,5 @@
 {
-  "version": "19.02",
+  "version": "19.03",
   "channel": "public-preview",
   "basedOn": "v18.57",
   "languages": [
@@ -16,7 +16,9 @@
   ],
   "features": [
     "website-i18n",
-    "cockpit-i18n"
+    "cockpit-i18n",
+    "roster-all-day-codes",
+    "dynamic-roster-legend"
   ],
   "created": "2026-09-19"
 }
