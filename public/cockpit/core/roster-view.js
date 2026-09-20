@@ -11,9 +11,9 @@
   const language = () => window.FI_I18N?.get?.() || "en";
   const locale = () => window.FI_I18N?.locale?.() || "en-GB";
   const copy = {
-    en: { calendar:"Operational calendar",duties:"Duty days",sectors:"Flight sectors",sim:"Simulator",time:"Scheduled time",sickDays:"Sick days",dayAgenda:"DAY AGENDA",noDuty:"No duties scheduled.",logged:"Logged",scheduled:"Scheduled",attention:"Past · not logged",session:"Simulator session",flight:"Flight",open:"Open logbook entry",records:"items",oneRecord:"item",today:"Today",monthly:"Monthly",daily:"Daily",rest:"Rest day",standby:"Standby",training:"Training",duty:"Duty",leave:"Leave",allDay:"All day",absence:"Absence",vacation:"Vacation",offDay:"OFF day",flightDuty:"Flight duty" },
-    pt: { calendar:"Calendário operacional",duties:"Dias de serviço",sectors:"Setores de voo",sim:"Simulador",time:"Tempo planeado",sickDays:"Dias de baixa",dayAgenda:"AGENDA DO DIA",noDuty:"Não existem serviços planeados.",logged:"No logbook",scheduled:"Planeado",attention:"Passado · não registado",session:"Sessão de simulador",flight:"Voo",open:"Abrir registo do logbook",records:"itens",oneRecord:"item",today:"Hoje",monthly:"Mensal",daily:"Diário",rest:"Folga",standby:"Reserva",training:"Formação",duty:"Serviço",leave:"Férias",allDay:"Dia inteiro" },
-    es: { calendar:"Calendario operacional",duties:"Días de servicio",sectors:"Sectores de vuelo",sim:"Simulador",time:"Tiempo programado",sickDays:"Días de baja",dayAgenda:"AGENDA DEL DÍA",noDuty:"No hay servicios programados.",logged:"En el logbook",scheduled:"Programado",attention:"Pasado · no registrado",session:"Sesión de simulador",flight:"Vuelo",open:"Abrir registro del logbook",records:"elementos",oneRecord:"elemento",today:"Hoy",monthly:"Mensual",daily:"Diario",rest:"Día libre",standby:"Reserva",training:"Formación",duty:"Servicio",leave:"Vacaciones",allDay:"Todo el día" }
+    en: { calendar:"Operational calendar",duties:"Duty days",sectors:"Flight sectors",sim:"Simulator",time:"Scheduled time",sickDays:"Sick days",dayAgenda:"DAY AGENDA",noDuty:"No duties scheduled.",logged:"Logged",scheduled:"Scheduled",attention:"Past · not logged",session:"Simulator session",flight:"Flight",open:"Open logbook entry",records:"items",oneRecord:"item",today:"Today",monthly:"Monthly",daily:"Daily",rest:"Rest day",standby:"Standby",training:"Training",duty:"Duty",leave:"Leave",allDay:"All day",absence:"Absence",vacation:"Vacation",offDay:"OFF day",flightDuty:"Flight duty",checkIn:"Check-in",reportTime:"Pilot reporting time at the crew room" },
+    pt: { calendar:"Calendário operacional",duties:"Dias de serviço",sectors:"Setores de voo",sim:"Simulador",time:"Tempo planeado",sickDays:"Dias de baixa",dayAgenda:"AGENDA DO DIA",noDuty:"Não existem serviços planeados.",logged:"No logbook",scheduled:"Planeado",attention:"Passado · não registado",session:"Sessão de simulador",flight:"Voo",open:"Abrir registo do logbook",records:"itens",oneRecord:"item",today:"Hoje",monthly:"Mensal",daily:"Diário",rest:"Folga",standby:"Reserva",training:"Formação",duty:"Serviço",leave:"Férias",allDay:"Dia inteiro",checkIn:"Check-in",reportTime:"Hora de apresentação do piloto no crew room" },
+    es: { calendar:"Calendario operacional",duties:"Días de servicio",sectors:"Sectores de vuelo",sim:"Simulador",time:"Tiempo programado",sickDays:"Días de baja",dayAgenda:"AGENDA DEL DÍA",noDuty:"No hay servicios programados.",logged:"En el logbook",scheduled:"Programado",attention:"Pasado · no registrado",session:"Sesión de simulador",flight:"Vuelo",open:"Abrir registro del logbook",records:"elementos",oneRecord:"elemento",today:"Hoy",monthly:"Mensual",daily:"Diario",rest:"Día libre",standby:"Reserva",training:"Formación",duty:"Servicio",leave:"Vacaciones",allDay:"Todo el día",checkIn:"Check-in",reportTime:"Hora de presentación del piloto en el crew room" }
   };
   const t = key => { const source=(copy.en)[key]||key; return window.FI_I18N?.phrase?.(source)||source; };
 
@@ -105,7 +105,7 @@
           const off = item.off || "—", on = item.on || "—";
           return `<span class="roster-chip roster-flight-chip ${state.key}"><b>${esc(item.flight || t("flight"))}</b><time>${esc(off)}</time><span>${esc(route)}</span><small>${esc(on)}</small></span>`;
         }
-        const code = item.flight || item.title || state.label;
+        const code = item.rosterCode === "DUTY" ? "C/I" : (item.flight || item.title || state.label);
         if (type === "standby") return `<span class="roster-chip roster-standby-chip ${state.key}"><b>${esc(code)}</b><time>${esc(item.off || "—")}</time><small>${esc(item.on || "—")}</small></span>`;
         const time = item.off || item.on ? `${item.off || "—"}–${item.on || "—"}` : "";
         return `<span class="roster-chip ${state.key}"><b>${esc(code)}</b><small>${esc(time || "—")}</small></span>`;
@@ -118,12 +118,12 @@
   }
 
   function activityDetails(item) {
-    const type = itemType(item), state = status(item), duration = item.blockMin || item.simMin || item.durationMin || 0, official=codeInfo(item);
+    const type = itemType(item), state = status(item), duration = item.blockMin || item.simMin || item.durationMin || 0, official=codeInfo(item), isCheckIn=item.rosterCode==="DUTY";
     const icons = { flight:"✈", simulator:"S", rest:"○", standby:"R", training:"T", leave:"L", duty:"D" };
-    const title = type === "flight" ? `${displayAirport(item.dep)} → ${displayAirport(item.arr)}` : (item.flight || item.title || state.label);
-    const code = type === "flight" ? (item.flight || t("flight")) : (official?.name||state.label);
+    const title = type === "flight" ? `${displayAirport(item.dep)} → ${displayAirport(item.arr)}` : (isCheckIn ? t("checkIn") : (item.flight || item.title || state.label));
+    const code = type === "flight" ? (item.flight || t("flight")) : (isCheckIn ? "C/I" : (official?.name||state.label));
     const time = item.off || item.on ? `${item.off || "—"} – ${item.on || "—"} UTC${duration ? ` · ${minutesLabel(duration)}` : ""}` : t("allDay");
-    const meta = type==="flight" ? [item.airline||"Eurowings",state.label].filter(Boolean).join(" · ") : [official?.description||item.codeDescription||"",item.airline||""].filter(Boolean).join(" · ");
+    const meta = type==="flight" ? [item.airline||"Eurowings",state.label].filter(Boolean).join(" · ") : (isCheckIn ? `${t("reportTime")} · UTC` : [official?.description||item.codeDescription||"",item.airline||""].filter(Boolean).join(" · "));
     return { type, state, icon:icons[type] || "D", title, code, time, meta };
   }
 
@@ -205,7 +205,8 @@
     const type=itemType(item);
     if(type==="flight") return {id:"flight",key:"scheduled",code:"EW####",label:t("flightDuty"),description:"",order:0};
     const rawCode=String(item.flight||item.title||"").toUpperCase().replace(/\s+/g," ").trim()||"DUTY";
-    const official=codeInfo(item),state=status(item);
+    const official=codeInfo(item),state=status(item),isCheckIn=item.rosterCode==="DUTY"||rawCode==="DUTY";
+    if(isCheckIn) return {id:"C/I",key:"duty",code:"C/I",label:t("checkIn"),description:`${t("reportTime")} · UTC`,order:index+1};
     return {id:rawCode,key:state.key,code:rawCode,label:official?.name||state.label,description:official?.description||item.codeDescription||"",order:index+1};
   }
   function renderLegend(items) {
