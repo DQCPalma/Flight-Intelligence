@@ -8,6 +8,13 @@
   const monthKey = date => date.slice(0, 7);
   const minutesLabel = value => `${pad(Math.floor((value || 0) / 60))}:${pad((value || 0) % 60)}`;
   const identity = item => [item.date, item.flight, item.dep, item.arr].join("|");
+  const sortRosterItems = rows => [...rows].sort((a,b) => {
+    const at=a.off||a.on||"99:99", bt=b.off||b.on||"99:99";
+    if(at!==bt) return at.localeCompare(bt);
+    const ap=a.rosterCode==="DUTY"?0:(itemType(a)==="flight"?1:2);
+    const bp=b.rosterCode==="DUTY"?0:(itemType(b)==="flight"?1:2);
+    return ap-bp;
+  });
   const language = () => window.FI_I18N?.get?.() || "en";
   const locale = () => window.FI_I18N?.locale?.() || "en-GB";
   const copy = {
@@ -97,7 +104,7 @@
     for (let index = 0; index < leading; index++) cells.push('<span class="roster-day spacer" aria-hidden="true"></span>');
     for (const date of daysInMonth()) {
       const day = Number(date.slice(-2));
-      const dayItems = items.filter(item => item.date === date);
+      const dayItems = sortRosterItems(items.filter(item => item.date === date));
       const chips = dayItems.slice(0, 4).map(item => {
         const state = status(item), type = itemType(item);
         if (type === "flight") {
@@ -141,7 +148,7 @@
   }
 
   function renderAgenda(items) {
-    const rows = items.filter(item => item.date === selectedDate);
+    const rows = sortRosterItems(items.filter(item => item.date === selectedDate));
     $("rosterAgendaTitle").textContent = selectedDate === today() ? t("today") : dateLabel(selectedDate, { weekday:"long", day:"numeric", month:"long" });
     $("rosterAgendaSummary").textContent = `${rows.length} ${t(rows.length === 1 ? "oneRecord" : "records")}`;
     $("rosterAgenda").innerHTML = rows.length ? rows.map(item => activityCard(item)).join("") : `<div class="roster-empty"><span>○</span><strong>${esc(t("noDuty"))}</strong></div>`;
@@ -150,7 +157,7 @@
 
   function renderDailyRail(items) {
     $("rosterDayRail").innerHTML = daysInMonth().map(date => {
-      const rows = items.filter(item => item.date === date), weekday = dateLabel(date, { weekday:"short" }), day = Number(date.slice(-2));
+      const rows = sortRosterItems(items.filter(item => item.date === date)), weekday = dateLabel(date, { weekday:"short" }), day = Number(date.slice(-2));
       const state = rows[0] ? status(rows[0]).key : "empty";
       return `<button class="roster-rail-day ${state}${date === selectedDate ? " selected" : ""}${date === today() ? " today" : ""}" type="button" role="tab" aria-selected="${date === selectedDate}" data-rail-date="${date}"><span>${esc(weekday)}</span><strong>${day}</strong><small>${rows.length || ""}</small></button>`;
     }).join("");
@@ -159,7 +166,7 @@
 
   function renderDailyFeed(items) {
     $("rosterDailyFeed").innerHTML = daysInMonth().map(date => {
-      const rows = items.filter(item => item.date === date), heading = date === today() ? t("today") : dateLabel(date, { weekday:"long", day:"numeric", month:"long" });
+      const rows = sortRosterItems(items.filter(item => item.date === date)), heading = date === today() ? t("today") : dateLabel(date, { weekday:"long", day:"numeric", month:"long" });
       const summary = `${rows.length} ${t(rows.length === 1 ? "oneRecord" : "records")}`;
       const body = rows.length ? rows.map(item => activityCard(item, "daily-card")).join("") : `<div class="roster-daily-empty"><span>○</span>${esc(t("noDuty"))}</div>`;
       return `<section class="roster-day-section${date === selectedDate ? " selected" : ""}" id="roster-day-${date}" data-feed-date="${date}"><header><div><span>${esc(date.slice(-2))}</span><div><strong>${esc(heading)}</strong><small>${esc(summary)}</small></div></div>${date === today() ? `<i>${esc(t("today"))}</i>` : ""}</header><div class="roster-day-cards">${body}</div></section>`;
