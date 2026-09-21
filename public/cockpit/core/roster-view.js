@@ -38,6 +38,7 @@
   }
 
   function itemType(item) {
+    if (item.rosterCode === "C/I" || item.rosterCode === "DUTY") return "duty";
     const value = String(item.type || "").toLowerCase();
     if (["rest", "off", "offday", "dayoff"].includes(value)) return "rest";
     if (["standby", "reserve", "airport-standby", "home-standby"].includes(value)) return "standby";
