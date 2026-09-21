@@ -18,7 +18,7 @@ const faqs = [
 ];
 
 function Brand() {
-  return <a href="/" className="brand" aria-label="Flight Intelligence — início"><span className="brand-mark"><Plane size={18}/></span><span>Flight <b>Intelligence</b></span></a>;
+  return <a href="/" className="brand" aria-label="Flight Intelligence — início"><span className="brand-mark"><img src="/cockpit/icons/app-icon.svg" alt="" /></span><span className="brand-wordmark"><strong>FLIGHT</strong><small>INTELLIGENCE</small></span></a>;
 }
 
 export default function Home() {
