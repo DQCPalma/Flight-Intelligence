@@ -11,8 +11,8 @@
   const sortRosterItems = rows => [...rows].sort((a,b) => {
     const at=a.off||a.on||"99:99", bt=b.off||b.on||"99:99";
     if(at!==bt) return at.localeCompare(bt);
-    const ap=a.rosterCode==="DUTY"?0:(itemType(a)==="flight"?1:2);
-    const bp=b.rosterCode==="DUTY"?0:(itemType(b)==="flight"?1:2);
+    const ap=(a.rosterCode==="C/I"||a.rosterCode==="DUTY")?0:(itemType(a)==="flight"?1:2);
+    const bp=(b.rosterCode==="C/I"||b.rosterCode==="DUTY")?0:(itemType(b)==="flight"?1:2);
     return ap-bp;
   });
   const language = () => window.FI_I18N?.get?.() || "en";
@@ -125,7 +125,7 @@
   }
 
   function activityDetails(item) {
-    const type = itemType(item), state = status(item), duration = item.blockMin || item.simMin || item.durationMin || 0, official=codeInfo(item), isCheckIn=item.rosterCode==="DUTY";
+    const type = itemType(item), state = status(item), duration = item.blockMin || item.simMin || item.durationMin || 0, official=codeInfo(item), isCheckIn=item.rosterCode==="C/I"||item.rosterCode==="DUTY";
     const icons = { flight:"✈", simulator:"S", rest:"○", standby:"R", training:"T", leave:"L", duty:"D" };
     const title = type === "flight" ? `${displayAirport(item.dep)} → ${displayAirport(item.arr)}` : (isCheckIn ? t("checkIn") : (item.flight || item.title || state.label));
     const code = type === "flight" ? (item.flight || t("flight")) : (isCheckIn ? "C/I" : (official?.name||state.label));
@@ -212,7 +212,7 @@
     const type=itemType(item);
     if(type==="flight") return {id:"flight",key:"scheduled",code:"EW####",label:t("flightDuty"),description:"",order:0};
     const rawCode=String(item.flight||item.title||"").toUpperCase().replace(/\s+/g," ").trim()||"DUTY";
-    const official=codeInfo(item),state=status(item),isCheckIn=item.rosterCode==="DUTY"||rawCode==="DUTY";
+    const official=codeInfo(item),state=status(item),isCheckIn=item.rosterCode==="C/I"||item.rosterCode==="DUTY"||rawCode==="C/I"||rawCode==="DUTY";
     if(isCheckIn) return {id:"C/I",key:"duty",code:"C/I",label:t("checkIn"),description:`${t("reportTime")} · UTC`,order:index+1};
     return {id:rawCode,key:state.key,code:rawCode,label:official?.name||state.label,description:official?.description||item.codeDescription||"",order:index+1};
   }
