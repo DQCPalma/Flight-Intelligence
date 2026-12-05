@@ -28,22 +28,43 @@
   }
   function classifyActivity(code){return window.FI_ROSTER_CODES?.describe?.(code)?.type||"duty"}
   function parseText(text,period,provider=selected||providers[0]){
-    const lines=String(text).replace(/\u00a0/g," ").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean),records=[];let day="";
+    const lines=String(text).replace(/\u00a0/g," ").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean),records=[];
+    let day="",duty=null;
+    const add=record=>records.push({...record,airline:record.airline||provider.airline,verified:`Roster import · ${provider.name}`});
+    const finishDuty=()=>{
+      if(!duty)return;
+      if(duty.checkIn&&duty.checkOut){
+        const duration=minutes(duty.checkIn,duty.checkOut);
+        add({date:duty.date,flight:"DUTY",dep:duty.start||"",arr:duty.end||"",off:duty.checkIn,on:duty.checkOut,model:"",registration:"",captain:"",blockMin:0,simMin:0,durationMin:duration,role:"PM",type:"duty",notes:`NetLine duty · C/I ${duty.checkIn} · C/O ${duty.checkOut}${duty.bt?" · BT "+duty.bt:""}${duty.fdp?" · FDP "+duty.fdp:""}`});
+      }
+      duty=null;
+    };
     for(const line of lines){
-      const explicit=line.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\b/);if(explicit)day=`${explicit[3]}-${explicit[2].padStart(2,"0")}-${explicit[1].padStart(2,"0")}`;
-      const named=line.match(/^\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*(\d{1,2})\b/i);if(named)day=iso(named[1],period);
-      const flightRe=new RegExp("(?:^|\\s)(?:DH/)?EW\\s*(\\d{3,4})\\s+([A-Z]{3,4})\\s+(\\d{4}|\\d{2}:\\d{2})\\s+(\\d{4}|\\d{2}:\\d{2})\\s+([A-Z]{3,4})(?:\\s+([A-Z]{2}))?","g");const matches=[...line.matchAll(flightRe)];
-      for(const m of matches){if(line.includes("DH/EW"))continue;const off=clock(m[3]),on=clock(m[4]),dep=IATA[m[2]]||m[2],arr=IATA[m[5]]||m[5],blockMin=minutes(off,on);records.push({date:day||`${period}-01`,flight:`EW${m[1]}`,dep,arr,off,on,model:"A320",registration:"",captain:"",airline:provider.airline,blockMin,flightMin:0,nightMin:0,ifrMin:blockMin,sicMin:blockMin,role:"PM",type:"flight",toDay:0,toNight:0,ldgDay:0,ldgNight:0,notes:"Imported from Eurowings roster; verify registration, commander and actual operation.",verified:`Roster import · ${provider.name}`})}
-      const sim=line.match(/\b(FT\d{2}(?:_[A-Z]{3})?|SIM|FSTD|FFS)\b.*?\b(\d{4}|\d{1,2}:\d{2})\b.*?\b(\d{4}|\d{1,2}:\d{2})\b/i);if(sim&&day){const off=clock(sim[2]),on=clock(sim[3]),duration=minutes(off,on);if(duration)records.push({date:day,flight:sim[1].toUpperCase(),dep:"",arr:"",off,on,model:"A320 FFS",registration:"",captain:"",airline:"Training",blockMin:0,simMin:duration,role:"SIM",type:"simulator",notes:"Imported simulator session from Eurowings roster.",verified:`Roster import · ${provider.name}`})}
-      if(day&&!matches.length&&!sim&&named){
+      const explicit=line.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\b/);if(explicit){const next=`${explicit[3]}-${explicit[2].padStart(2,"0")}-${explicit[1].padStart(2,"0")}`;if(day&&next!==day)finishDuty();day=next}
+      const named=line.match(/^\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*(\d{1,2})\b/i);if(named){const next=iso(named[1],period);if(day&&next!==day)finishDuty();day=next}
+      if(!day)continue;
+      const ci=line.match(/\bC\/I\s+([A-Z]{3,4})\s+(\d{4}|\d{2}:\d{2})\b/i);
+      if(ci){finishDuty();duty={date:day,start:IATA[ci[1]]||ci[1],checkIn:clock(ci[2]),checkOut:"",end:"",bt:"",fdp:""}}
+      const co=line.match(/\bC\/O\s+(\d{4}|\d{2}:\d{2})\s+([A-Z]{3,4})\b/i);
+      if(co){duty=duty||{date:day,start:"",checkIn:"",bt:"",fdp:""};duty.checkOut=clock(co[1]);duty.end=IATA[co[2]]||co[2]}
+      const bt=line.match(/\[BT\s+(\d{1,2}:\d{2})\]/i);if(bt&&duty)duty.bt=bt[1];
+      const fdp=line.match(/\[FDP\s+(\d{1,2}:\d{2})\]/i);if(fdp&&duty)duty.fdp=fdp[1];
+      const flights=[...line.matchAll(/(?:^|\s)(EW)\s*(\d{3,4})\s+([A-Z]{3,4})\s+(\d{4}|\d{2}:\d{2})\s+(\d{4}|\d{2}:\d{2})\s+([A-Z]{3,4})(?:\s+([A-Z]{2}))?/g)];
+      for(const m of flights){const off=clock(m[4]),on=clock(m[5]),dep=IATA[m[3]]||m[3],arr=IATA[m[6]]||m[6],blockMin=minutes(off,on);add({date:day,flight:`EW${m[2]}`,dep,arr,off,on,model:"A320",registration:"",captain:"",blockMin,flightMin:0,nightMin:0,ifrMin:blockMin,sicMin:blockMin,role:"PM",type:"flight",toDay:0,toNight:0,ldgDay:0,ldgNight:0,notes:"Scheduled sector imported from NetLine/Crew; actual registration, commander and times are completed from the logbook."})}
+      const dh=line.match(/\bDH\/OS\s+(\d{2,4})\s+([A-Z]{3,4})\s+(\d{4}|\d{2}:\d{2})\s+(\d{4}|\d{2}:\d{2})\s+([A-Z]{3,4})\b/i);
+      if(dh){const off=clock(dh[3]),on=clock(dh[4]);add({date:day,flight:`DH/OS ${dh[1]}`,dep:IATA[dh[2]]||dh[2],arr:IATA[dh[5]]||dh[5],off,on,model:"",registration:"",captain:"",blockMin:0,simMin:0,durationMin:minutes(off,on),role:"PM",type:"duty",notes:"Positioning / deadhead imported from NetLine/Crew."})}
+      const sim=line.match(/\b(FT\d{2}(?:_[A-Z]{3})?|SIM|FSTD|FFS)\b\s+([A-Z]{3,4})?\s*(\d{4}|\d{1,2}:\d{2})\s+(\d{4}|\d{1,2}:\d{2})\b/i);
+      if(sim){const off=clock(sim[3]),on=clock(sim[4]),duration=minutes(off,on);if(duration)add({date:day,flight:sim[1].toUpperCase(),dep:sim[2]?(IATA[sim[2]]||sim[2]):"",arr:"",off,on,model:"A320 FFS",registration:"",captain:"",airline:"Training",blockMin:0,simMin:duration,durationMin:duration,role:"SIM",type:"simulator",notes:"Simulator session imported from NetLine/Crew."})}
+      if(!flights.length&&!dh&&!sim&&named){
         const body=line.replace(/^\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d{1,2}\s*/i,"").trim();
         const known=window.FI_ROSTER_CODES?.matchActivity?.(body),generic=!known?body.match(/^([A-Z0-9][A-Z0-9_+\/-]{0,20}(?:\s+R)?)(?=\s|$)/):null;
         const code=(known?.rawCode||generic?.[1]||"").toUpperCase().replace(/\s+/g," ");
-        if(code&&code!=="---"){const times=[...body.matchAll(/\b(\d{4}|\d{1,2}:\d{2})\b/g)].map(m=>clock(m[1])).filter(v=>/^\d\d:\d\d$/.test(v)),off=times[0]||"",on=times[1]||"";records.push(activityRecord(day,code,provider,off,on,classifyActivity(code)))}
+        if(code&&code!=="---"){const times=[...body.matchAll(/\b(\d{4}|\d{1,2}:\d{2})\b/g)].map(m=>clock(m[1])).filter(v=>/^\d\d:\d\d$/.test(v)),off=times[0]||"",on=times[1]||"";add(activityRecord(day,code,provider,off,on,classifyActivity(code)))}
       }
     }
-    const unique=[...new Map(records.map(r=>[[r.date,r.flight,r.dep,r.arr,r.off,r.on,r.role].join("|"),r])).values()];
-    const grouped={};unique.filter(r=>r.role!=="SIM"&&r.type==="flight").forEach(r=>(grouped[r.date]??=[]).push(r));Object.values(grouped).forEach(dayRows=>dayRows.forEach((r,i)=>{const pf=dayRows.length===1||(dayRows.length===2&&i===0)||(dayRows.length>=3&&i<2);r.role=pf?"PF":"PM";r.ldgDay=pf?1:0;r.toDay=pf?1:0}));
+    finishDuty();
+    const unique=[...new Map(records.map(r=>[[r.date,r.flight,r.dep,r.arr,r.off,r.on,r.role,r.type].join("|"),r])).values()];
+    const grouped={};unique.filter(r=>r.type==="flight").forEach(r=>(grouped[r.date]??=[]).push(r));Object.values(grouped).forEach(dayRows=>dayRows.forEach((r,i)=>{const pf=dayRows.length===1||(dayRows.length===2&&i===0)||(dayRows.length>=3&&i<2);r.role=pf?"PF":"PM";r.ldgDay=pf?1:0;r.toDay=pf?1:0}));
     return unique
   }
   async function pdfText(file){const pdfModuleUrl=new URL("../vendor/pdf.min.mjs",ROSTER_SCRIPT_URL).href,workerUrl=new URL("../vendor/pdf.worker.min.mjs",ROSTER_SCRIPT_URL).href,pdfjs=await import(pdfModuleUrl);pdfjs.GlobalWorkerOptions.workerSrc=workerUrl;const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise,out=[];for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),content=await page.getTextContent(),viewport=page.getViewport({scale:1}),matrix=viewport.transform,items=content.items.filter(i=>i.str?.trim()).map(i=>{const x=i.transform[4],y=i.transform[5];return{x:matrix[0]*x+matrix[2]*y+matrix[4],y:matrix[1]*x+matrix[3]*y+matrix[5],s:i.str.trim()}});for(let col=0;col<3;col++){const part=items.filter(i=>i.x>=viewport.width*col/3&&i.x<viewport.width*(col+1)/3).sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);let y=null,line=[];for(const item of part){if(y!==null&&Math.abs(item.y-y)>2){out.push(line.join(" "));line=[]}line.push(item.s);y=item.y}if(line.length)out.push(line.join(" "))}}return out.join("\n")}
